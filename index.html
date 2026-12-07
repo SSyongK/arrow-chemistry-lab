@@ -1095,7 +1095,7 @@ RX.push(
  {name:'리간드 교환',prompt:'알코올이 I(V)에 붙고 아세테이트가 떨어집니다. 화살표 2개를 그리세요.',
   atoms:{Ca:a('',60,110),Oal:a('OH',170,150,0,[0,90]),I:a('I',290,150),Ox:a('O',290,65,0,[150,30]),Ac1:a('AcO',375,105,0,[90,0]),Ac2:a('AcO',375,195,0,[-90,0]),Ar:a('Ar',210,225)},
   bonds:[['bCaO','Ca','Oal',1],['bIOx','I','Ox',2],['bIAc1','I','Ac1',1],['bIAc2','I','Ac2',1],['bIAr','I','Ar',1]],
-  arrows:[{from:'Oal',to:'I',hint:'알코올 산소의 고립 전자쌍이 요오드 중심을 공격합니다.'},{from:'bIAc1',to:'Ac1',hint:'I–OAc 결합 전자쌍이 아세테이트로 가서 AcO⁻(아세트산)가 떨어집니다.'}],
+  arrows:[{from:'Oal',to:'I',hint:'알코올 산소의 고립 전자쌍이 요오드 중심을 공격합니다.'},{from:'bIAc1',to:'Ac1',alt:[['bIAc2','Ac2']],hint:'I–OAc 결합 전자쌍이 아세테이트로 가서 AcO⁻(아세트산)가 떨어집니다.'}],
   wrongs:[],done:'알콕시 요오드 중간체가 생기고 AcO⁻가 떨어져 나옵니다. 화살표만 적용하면 알코올 O가 O⁺–H 상태로 남고, 이 H를 AcO⁻가 가져가 아세트산이 한 분자 생깁니다(그리지 않음). 약식 표기입니다: 실제 DMP는 I=O가 아니라 I에 고리 카복실레이트 O가 붙은 구조(벤즈요오독솔 고리)이며, 여기서는 Ar과 Ox(I=O)로 단순화했습니다.'},
  {name:'α-H 제거 (산화)',prompt:'아세테이트가 α-H를 떼면서 C=O가 생기고 O–I 결합이 끊어집니다. 화살표 3개를 그리세요.',
   atoms:{Ca:a('',140,150),R1:a('R',80,105),R2:a('R',80,195),Ha:a('H',140,225),Oal:a('O',220,105),I:a('I',300,150),Ox:a('O',300,65,0,[150,30]),Ac:a('AcO',220,225,0,[180]),Ar:a('Ar',390,195)},
@@ -1523,7 +1523,7 @@ RX.push(
  {name:'리튬 → 아연 금속 교환',prompt:'2-리튬피리딘의 C–Li 결합 전자쌍이 ZnCl₂의 아연으로 옮겨 가고, 떨어진 Cl⁻는 리튬과 결합합니다. 화살표 3개를 그리세요.',
   atoms:{C2:a('',212,160),N:a('N',181,214,0,[-60]),C6:a('',119,214),C5:a('',88,160),C4:a('',119,106),C3:a('',181,106),Li:a('Li',300,160),Zn:a('Zn',300,70),Cla:a('Cl',385,70,0,[90,0,-90]),Clb:a('Cl',215,30,0,[90,180,135])},
   bonds:[['bC2N','C2','N',2],['bNC6','N','C6',1],['bC65','C6','C5',2],['bC54','C5','C4',1],['bC43','C4','C3',2],['bC32','C3','C2',1],['bC2Li','C2','Li',1],['bZnCla','Zn','Cla',1],['bZnClb','Zn','Clb',1]],
-  arrows:[{from:'bC2Li',to:'Zn',hint:'C–Li 결합 전자쌍이 아연으로 옮겨 가 C–Zn 결합이 됩니다.'},{from:'bZnCla',to:'Cla',hint:'Zn–Cl 결합 전자쌍이 염소로 가서 Cl⁻가 떨어집니다.'},{from:'Cla',to:'Li',hint:'Cl⁻가 Li⁺와 결합해 LiCl이 됩니다.'}],
+  arrows:[{from:'bC2Li',to:'Zn',hint:'C–Li 결합 전자쌍이 아연으로 옮겨 가 C–Zn 결합이 됩니다.'},{from:'bZnCla',to:'Cla',alt:[['bZnClb','Clb']],hint:'Zn–Cl 결합 전자쌍이 염소로 가서 Cl⁻가 떨어집니다.'},{from:'Cla',to:'Li',alt:[['Clb','Li']],hint:'Cl⁻가 Li⁺와 결합해 LiCl이 됩니다.'}],
   wrongs:[{from:'N',to:'Zn',msg:'피리딘 질소가 아연에 배위할 수는 있지만, 여기서 일어나는 일은 C–Li 탄소가 아연으로 옮겨 가는 금속 교환입니다.'},{from:'bC2Li',to:'Cla',msg:'탄소 음이온 쪽은 염소가 아니라 금속(아연)과 결합합니다. 염소는 이탈해 리튬과 LiCl을 만듭니다.'}],
   done:'2-피리딜아연 클로라이드가 생겼습니다. 책에 따르면 리튬이나 마그네슘보다 전기 양성도가 낮은 아연을 쓰면 관능기 허용도가 좋아지고, 유기아연은 대개 다른 유기금속보다 Pd 커플링에서 반응성이 높습니다. 이 예에서는 2-리튬피리딘을 ZnCl₂로 그 자리에서(in situ) 아연 시약으로 바꿨습니다.'},
  {name:'산화적 첨가 (C–Br)',prompt:'Pd(0)이 6-브로모피리딘의 C–Br 결합에 끼어듭니다. 화살표 3개를 그리세요.',
@@ -1617,7 +1617,7 @@ RX.push(
  {name:'Pd(II) 전구체의 트랜스메탈화',prompt:'Pd(PPh₃)₂Cl₂의 Pd(II)에 구리 아세틸라이드(Cu–C≡C–SiMe₃)의 알카인일기가 옮겨 가고, Cl은 구리로 갑니다. 화살표 3개를 그리세요.',
   atoms:{Cl1:a('Cl',170,150,0,[180,90,-90]),Pd:a('Pd',250,150),Cl2:a('Cl',330,150,0,[90,0,-90]),Ca:a('',215,60),Cb:a('',135,60),Tm:a('SiMe₃',55,60),Cu:a('Cu',300,60)},
   bonds:[['bPdCl1','Pd','Cl1',1],['bPdCl2','Pd','Cl2',1],['bCaCu','Ca','Cu',1],['bTr','Ca','Cb',3],['bCbT','Cb','Tm',1]],
-  arrows:[{from:'bCaCu',to:'Pd',hint:'Cu–C 결합 전자쌍이 Pd로 옮겨 가 Pd–알카인일 결합이 됩니다.'},{from:'bPdCl2',to:'Cl2',hint:'Pd–Cl 결합 전자쌍이 염소로 가서 Cl⁻가 됩니다.'},{from:'Cl2',to:'Cu',hint:'Cl⁻가 구리와 결합해 CuCl이 됩니다.'}],
+  arrows:[{from:'bCaCu',to:'Pd',hint:'Cu–C 결합 전자쌍이 Pd로 옮겨 가 Pd–알카인일 결합이 됩니다.'},{from:'bPdCl2',to:'Cl2',alt:[['bPdCl1','Cl1']],hint:'Pd–Cl 결합 전자쌍이 염소로 가서 Cl⁻가 됩니다.'},{from:'Cl2',to:'Cu',alt:[['Cl1','Cu']],hint:'Cl⁻가 구리와 결합해 CuCl이 됩니다.'}],
   wrongs:[{from:'Pd',to:'Ca',msg:'Pd(II)는 이 단계에서 전자를 주는 쪽이 아닙니다. 구리 아세틸라이드의 Cu–C 결합 전자쌍이 Pd로 들어옵니다.'}],
   done:'알카인일–Pd(II)–Cl이 생겼습니다. 같은 트랜스메탈화가 한 번 더 일어나면 Pd에 알카인일기 두 개가 붙습니다(다음 장면). 책은 Pd(II) 착물이 알카인 기질이나 넣어 준 포스핀에 의해 환원되어, 배위수가 부족한 Pd(0) 활성종이 생긴다고 설명합니다. 이 장면은 그중 알카인에 의한 환원 경로를 그린 것입니다. '+N},
  {name:'환원적 제거 → Pd(0) + 다이인',prompt:'Pd에 붙은 두 알카인일기가 서로 결합하면서 Pd(II)가 Pd(0)으로 환원됩니다. 화살표 2개를 그리세요.',
@@ -2126,7 +2126,7 @@ RX.push(
  {name:'Ru–H 만들기 (H₂ 불균일 분해)',prompt:'책의 Mechanism 그림처럼 (P-P)RuCl₂가 H₂와 반응해 HCl을 잃고 Ru–H가 됩니다. H–H 전자쌍은 Ru–H가 되고, 떨어진 Cl⁻가 남은 양성자를 가져갑니다. 화살표 3개를 그리세요. (BINAP은 한 원자로 줄였습니다.)',
   atoms:{Ru:a('Ru',250,170),Cl:a('Cl',340,170,0,[90,0,-90]),H2:a('H',340,80),H1:a('H',250,80),Cl2:a('Cl',160,170),L:a('(R)-BINAP',250,260)},
   bonds:[['bRuCl','Ru','Cl',1],['bHH','H1','H2',1],['bRuCl2','Ru','Cl2',1],['bRuL','Ru','L',1]],
-  arrows:[{from:'bHH',to:'Ru',hint:'H–H 결합 전자쌍이 Ru 쪽으로 가서 Ru–H(수소화물) 결합이 됩니다.'},{from:'bRuCl',to:'Cl',hint:'Ru–Cl 결합 전자쌍이 Cl로 가서 Cl⁻가 떨어집니다.'},{from:'Cl',to:'H2',hint:'Cl의 고립 전자쌍이 남은 H(양성자)를 잡아 HCl이 됩니다.'}],
+  arrows:[{from:'bHH',to:'Ru',hint:'H–H 결합 전자쌍이 Ru 쪽으로 가서 Ru–H(수소화물) 결합이 됩니다.'},{from:'bRuCl',to:'Cl',alt:[['bRuCl2','Cl2']],hint:'Ru–Cl 결합 전자쌍이 Cl로 가서 Cl⁻가 떨어집니다.'},{from:'Cl',to:'H2',alt:[['Cl2','H2']],hint:'Cl의 고립 전자쌍이 남은 H(양성자)를 잡아 HCl이 됩니다.'}],
   wrongs:[{from:'Cl',to:'H1',msg:'Ru에 가까운 H는 Ru–H(수소화물)가 됩니다. Cl은 바깥쪽 H를 양성자로 가져갑니다.'},{from:'bHH',to:'Cl',msg:'H–H 전자쌍이 Cl로 가면 Cl⁻가 수소화물을 받는 셈입니다. 이 단계에서 전자쌍은 금속 쪽 Ru–H가 됩니다.'}],
   done:'(P-P)RuHCl과 HCl이 생겼습니다. 이 Ru–H가 실제 환원제입니다. 약식 표기입니다: H₂가 먼저 Ru에 배위하는 단계와 용매 리간드(L)는 그리지 않았고, 화살표는 결과를 보여 주는 형식적인 것입니다.'},
  {name:'케톤으로 수소화물 이동',prompt:'β-케토 에스터가 Ru에 배위한 상태에서 Ru–H의 수소화물이 케톤 탄소로 옮겨 가고, 케톤 산소는 Ru와 결합해 Ru 알콕시드가 됩니다. 화살표 3개를 그리세요. (에스터 산소의 배위는 생략했습니다.)',
@@ -4194,7 +4194,7 @@ function attempt(from,to){
   const multiAlt=st.arrows.filter(a=>a.alt).length>=2;
   const modeOk=a=>!multiAlt||!a.alt||altMode===null||(altMode==='p'?pm(a):am(a));
   const idx=Bd[from]&&srcFull(st,from)?-1:st.arrows.findIndex((a,i)=>!done.has(i)&&hit(a)&&modeOk(a));
-  if(idx<0&&multiAlt&&st.arrows.some((a,i)=>!done.has(i)&&hit(a))){setMsg('고리를 도는 방향이 섞였습니다. 앞에서 그린 화살표와 같은 방향으로 이어서 그려 보세요.','bad');return}
+  if(idx<0&&multiAlt&&st.arrows.some((a,i)=>!done.has(i)&&hit(a))){setMsg('앞에서 고른 대칭 경로(또는 고리 방향)와 다른 쪽이 섞였습니다. 같은 쪽으로 이어서 그려 보세요.','bad');return}
   if(idx>=0){
     if(multiAlt&&st.arrows[idx].alt&&altMode===null){const a0=st.arrows[idx];if(pm(a0)&&!am(a0))altMode='p';else if(am(a0)&&!pm(a0))altMode='a'}
     done.add(idx);drawn.push([from,to]);usedSrc.set(from,(usedSrc.get(from)||0)+1);addArrow(from,to,'',!!st.arrows[idx].half);updCount();hintLv=0;
