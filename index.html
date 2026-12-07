@@ -4544,7 +4544,15 @@ const SUB_TO_ASC = {'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5',
 function normChem(s) {
   let out = String(s || '');
   for (const [k, v] of Object.entries(SUB_TO_ASC)) out = out.split(k).join(v);
-  out = out.replace(/Δ/g, 'heat').replace(/가열/g, 'heat').replace(/\(cat\.?\)/gi, '').replace(/cat\.?/gi, '');
+  out = out
+    .replace(/Δ/g, 'heat')
+    .replace(/가열/g, 'heat')
+    .replace(/\(cat\.?\)/gi, '')
+    .replace(/cat\.?/gi, '')
+    .replace(/\(\s*[\d.]+\s*equiv\.?\s*\)/gi, '')
+    .replace(/\(\s*excess\s*\)/gi, '');
+  // Strip structural hyphens like i-Pr, n-Bu, t-Bu, BINAP-Ru while keeping ion charges like OH-, F-
+  out = out.replace(/([a-zA-Z0-9])-(?=[a-zA-Z0-9])/g, '$1');
   return out.toLowerCase().replace(/[\s,·.;:()\[\]]+/g, '');
 }
 
@@ -4643,11 +4651,28 @@ function matchReactionName(userInput, targetName, rxId) {
 }
 
 // 조건 문자열(SCHEME[id].c)을 단계/시약 토큰으로 분해하고 핵심 촉매·시약에 빈칸 지정
-const SOLVENT_RE = /^(H₂O|THF|EtOH|MeOH|tBuOH|iPrOH|Et₂O|CH₂Cl₂|DCM|CHCl₃|DMF|toluene|benzene|PhH|MeCN|CH₃CN|dioxane|hexane|pentane|acetone|EtOAc|AcOH|EtOH\/H₂O|THF\/H₂O|Δ|heat|rt|r\.t\.|hν|reflux|H₃O⁺|H₂O workup|-78 °C|0 °C|\d+\s*°C)$/i;
-const KEY_REAGENT_RE = /(Pd|Ni|Cu|Ru|Rh|Cr|Os|Al|Ti|Zn|Sn|Ag|Hg|Se|Ce|Sm|Mn|Fe|Co|Ir|Pt|Mg|Li|Na|K|Cs|BH|AlH|LDA|LHMDS|KHMDS|NaHMDS|mCPBA|DEAD|DIAD|PPh|PR₃|phosphine|TBAF|DCC|EDC|NCS|NBS|DMP|IBX|PCC|PDC|DMS|COCl|TFAA|SOCl|POCl|MsCl|TsCl|TMS|TBS|Tf|BF₃|BBr₃|Si|NH₂|N₂H₄|TsNH|AIBN|Bu₃Sn|CH₂I₂|Et₂Zn|O₃|H₂O₂|NMO|TBHP|DET|cat\.|acid|base|H⁺|OH⁻|H₂SO₄|HCl|HBr|MsOH|TsOH|CSA|TFA|PPA|piperidine|Et₃N|DIPEA|DBU|pyridine|DMAP|NaHCO₃|K₂CO₃|Cs₂CO₃|NaOtBu|KOtBu|NaOEt|NaOMe|NaOH|KOH|NaH|KH|NaCN|KCN|DMSO)/i;
+const SOLVENT_RE = /^(H₂O|THF|EtOH|MeOH|tBuOH|t-BuOH|Et₂O|CH₂Cl₂|DCM|CHCl₃|DMF|toluene|benzene|PhH|PhNO₂|MeCN|CH₃CN|dioxane|hexane|hexanes|pentane|EtOAc|AcOH|EtOH\/H₂O|THF\/H₂O|hexanes\/THF|aq\.\s*NH₄Cl|Δ|heat|rt|r\.t\.|hν|reflux|H₃O⁺|H₂O workup|[\d.]+\s*kbar|[\d.]+\s*equiv|−?\d+.*°C|Δ\s*\(.*\)|−CO₂.*|THF\s*\(.*\))$/i;
+const KEY_REAGENT_RE = /(Pd|Ni|Cu|Ru|Rh|Cr|Os|Al|Ti|Zn|Sn|Ag|Hg|Se|Ce|Sm|Mn|Fe|Co|Ir|Pt|Mg|Li|Na|K|Cs|BH|AlH|LDA|LHMDS|KHMDS|NaHMDS|mCPBA|DEAD|DIAD|PPh|PR₃|phosphine|BINAP|TBAF|DCC|EDC|NCS|NBS|DMP|IBX|PCC|PDC|DMS|COCl|TFAA|SOCl|POCl|MsCl|TsCl|TMS|TBS|Tf|BF₃|BBr₃|Si|NH₂|N₂H₄|TsNH|AIBN|Bu₃Sn|CH₂I₂|Et₂Zn|O₃|H₂O₂|NMO|TBHP|DET|cat\.|acid|base|H⁺|OH⁻|H₂SO₄|HCl|HBr|MsOH|TsOH|CSA|TFA|PPA|piperidine|Et₃N|DIPEA|i-Pr₂NEt|DBU|pyridine|DMAP|NaHCO₃|K₂CO₃|Cs₂CO₃|NaOtBu|KOtBu|NaOEt|NaOMe|NaOH|KOH|NaH|KH|NaCN|KCN|DMSO|Ph₂C=O|acetone|iPrOH|i-PrOH)/i;
+
+function splitTopLevelCommas(str) {
+  const parts = [];
+  let cur = '', depth = 0;
+  for (const ch of str) {
+    if (ch === '(' || ch === '[') depth++;
+    else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      if (cur.trim()) parts.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
 
 function parseCondTokens(condStr) {
-  const tokens = []; // {kind:'step'|'sep'|'reagent', text, keyScore}
+  const tokens = []; // {kind:'step'|'sep'|'reagent', text, score}
   const steps = String(condStr || '').trim().split(/\s+(?=\d\)\s)/);
   steps.forEach((seg, sIdx) => {
     if (sIdx > 0) tokens.push({ kind: 'sep', text: ' ' });
@@ -4657,48 +4682,61 @@ function parseCondTokens(condStr) {
       tokens.push({ kind: 'step', text: m[1] });
       body = m[2];
     }
-    const parts = body.split(/,\s*/);
-    parts.forEach((p, pIdx) => {
-      const txt = p.trim();
+    const parts = splitTopLevelCommas(body);
+    parts.forEach((txt, pIdx) => {
       if (!txt) return;
       if (pIdx > 0) tokens.push({ kind: 'sep', text: ', ' });
       let score = 0;
-      if (!SOLVENT_RE.test(txt)) score += 2;
-      if (KEY_REAGENT_RE.test(txt)) score += 3;
-      if (/(Pd|Ni|Cu|Ru|Rh|Cr|Os|Al|Ti|Zn|Sn|Ag|cat\.|LDA|DMP|PCC|mCPBA|DEAD|PPh|TBAF|DCC|COCl|DMSO|BF₃|AlCl₃|KOtBu|NaOEt|NaOMe|NaCN|Bu₃Sn)/i.test(txt)) score += 2;
+      const isSolventOrMeta = SOLVENT_RE.test(txt);
+      if (!isSolventOrMeta) score += 2;
+      if (!isSolventOrMeta && KEY_REAGENT_RE.test(txt)) score += 3;
+      if (!isSolventOrMeta && /(Pd|Ni|Cu|Ru|Rh|Cr|Os|Al|Ti|Zn|Sn|Ag|cat\.|LDA|DMP|PCC|mCPBA|DEAD|PPh|TBAF|DCC|COCl|DMSO|BF₃|AlCl₃|KOtBu|NaOEt|NaOMe|NaCN|Bu₃Sn|iPrOH|i-PrOH|acetone \(excess\)|Ph₂C=O)/i.test(txt)) score += 2;
       tokens.push({ kind: 'reagent', text: txt, score });
     });
   });
   return tokens;
 }
 
-// 전체 시약/촉매 토큰 풀 (선택형 빈칸 오답 생성용)
+// 전체 시약/촉매 토큰 풀 (정규화 중복 제거 + 깨진 괄호 배제)
 const ALL_REAGENT_POOL = (() => {
   const byCat = {};
-  const all = new Set();
+  const allMap = new Map();
   for (const R of REACTIONS) {
     const sc = SCHEME[R.id];
     if (!sc || !sc.c) continue;
     const cat = NR.cat[NR.ids[R.id]] || '기타';
-    byCat[cat] = byCat[cat] || new Set();
+    byCat[cat] = byCat[cat] || new Map();
     for (const tk of parseCondTokens(sc.c)) {
-      if (tk.kind === 'reagent' && tk.score >= 3) {
-        all.add(tk.text);
-        byCat[cat].add(tk.text);
+      if (tk.kind === 'reagent' && tk.score >= 5) {
+        const nk = normChem(tk.text);
+        if (!allMap.has(nk)) allMap.set(nk, tk.text);
+        if (!byCat[cat].has(nk)) byCat[cat].set(nk, tk.text);
       }
     }
   }
-  return { all: [...all], byCat };
+  const byCatArr = {};
+  for (const [k, m] of Object.entries(byCat)) byCatArr[k] = [...m.values()];
+  return { all: [...allMap.values()], byCat: byCatArr };
 })();
 
-function pickTokenDistractors(ansText, rxIndex) {
+function pickTokenDistractors(ansText, rxIndex, allTokens) {
   const cat = NR.cat[nrOf(rxIndex)] || '기타';
-  const normA = normChem(ansText);
-  const same = [...(ALL_REAGENT_POOL.byCat[cat] || [])].filter(x => normChem(x) !== normA);
-  const other = ALL_REAGENT_POOL.all.filter(x => normChem(x) !== normA && !same.includes(x));
+  const forbidden = new Set([normChem(ansText)]);
+  (allTokens || []).forEach(tk => { if (tk.kind === 'reagent') forbidden.add(normChem(tk.text)); });
+  const same = (ALL_REAGENT_POOL.byCat[cat] || []).filter(x => !forbidden.has(normChem(x)));
+  const other = ALL_REAGENT_POOL.all.filter(x => !forbidden.has(normChem(x)));
   const opts = [];
-  for (const x of shuf(same)) { if (opts.length >= 2) break; if (!opts.some(o => normChem(o) === normChem(x))) opts.push(x); }
-  for (const x of shuf(other)) { if (opts.length >= 3) break; if (!opts.some(o => normChem(o) === normChem(x))) opts.push(x); }
+  const used = new Set(forbidden);
+  for (const x of shuf(same)) {
+    if (opts.length >= 2) break;
+    const nx = normChem(x);
+    if (!used.has(nx)) { used.add(nx); opts.push(x); }
+  }
+  for (const x of shuf(other)) {
+    if (opts.length >= 3) break;
+    const nx = normChem(x);
+    if (!used.has(nx)) { used.add(nx); opts.push(x); }
+  }
   return shuf([ansText, ...opts.slice(0, 3)]);
 }
 
@@ -4787,10 +4825,11 @@ function nextDrillQuestion(forcedIndex) {
   const R = REACTIONS[idx];
   const tokens = parseCondTokens(SCHEME[R.id].c);
   const reagentIdx = tokens.map((t, k) => (t.kind === 'reagent' ? k : -1)).filter(k => k >= 0);
-  // 핵심 촉매·시약 순으로 최대 2개 빈칸 선정
-  const sortedKey = reagentIdx.slice().sort((a, b) => tokens[b].score - tokens[a].score);
-  const blankCount = reagentIdx.length >= 3 ? 2 : 1;
-  const blankIndices = sortedKey.slice(0, blankCount).sort((a, b) => a - b);
+  // 핵심 촉매·시약(score >= 5)만 최대 2개 빈칸 선정 (없으면 최고점 1개)
+  const keyOnly = reagentIdx.filter(k => tokens[k].score >= 5).sort((a, b) => tokens[b].score - tokens[a].score);
+  const fallback = reagentIdx.slice().sort((a, b) => tokens[b].score - tokens[a].score);
+  const chosen = keyOnly.length ? keyOnly.slice(0, 2) : fallback.slice(0, 1);
+  const blankIndices = chosen.sort((a, b) => a - b);
 
   DRILL.cur = {
     i: idx,
@@ -4801,7 +4840,7 @@ function nextDrillQuestion(forcedIndex) {
     blankIndices,
     nameOpts: quizOpts(idx),
     condFullOpts: pickConditionDistractors(idx),
-    tokenOpts: Object.fromEntries(blankIndices.map(bi => [bi, pickTokenDistractors(tokens[bi].text, idx)])),
+    tokenOpts: Object.fromEntries(blankIndices.map(bi => [bi, pickTokenDistractors(tokens[bi].text, idx, tokens)])),
     hintUsed: false,
   };
   DRILL.done = false;
