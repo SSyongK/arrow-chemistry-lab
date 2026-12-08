@@ -512,6 +512,19 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
 .cat-chk.dim{opacity:.48}
 .cat-chk small{font:400 11px var(--f-mono);color:var(--muted)}
 
+/* ---------- Drill Answer Reaction Summary ---------- */
+.drill-summary{
+  margin-top:8px;padding-top:10px;border-top:1px dashed var(--line);
+  display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.6;
+}
+.drill-summary b{color:var(--ink)}
+.ds-flow{font-size:12.5px;color:var(--muted)}
+.ds-item{color:var(--ink)}
+.ds-watch{
+  padding:7px 10px;border-radius:8px;font-size:12.5px;
+  background:var(--warn-bg,rgba(245,158,11,.10));border-left:3px solid var(--warn,#d97706);
+}
+
 </style>
 </head>
 <body>
@@ -5395,9 +5408,24 @@ function checkDrillAnswer() {
   const R = REACTIONS[q.i];
   const ansBox = $('drillAns');
   ansBox.className = 'drill-ans-box';
+  const th1 = (typeof THEORY !== 'undefined' && THEORY[R.id + '#1']) || {};
+  const thLast = (typeof THEORY !== 'undefined' && THEORY[R.id + '#' + R.steps.length]) || {};
+  const stepFlow = R.steps.map(s => s.name).join(' → ');
+  const conceptTxt = th1.concept || th1.why || '';
+  const lastConcept = (thLast.concept && thLast.concept !== conceptTxt) ? thLast.concept : '';
+  const rawDone = (R.steps[R.steps.length - 1] && R.steps[R.steps.length - 1].done) || '';
+  const doneTxt = rawDone.replace(/\s*\(?약식 표기입니다:[^)]*\)?\.?$/g, '').trim();
+  const watchTxt = th1.watch || thLast.watch || '';
   ansBox.innerHTML = `<div><b>정답 반응명:</b> ${esc(q.nameAns)} <span style="color:var(--muted)">(${esc(R.name)})</span></div>
     <div><b>정답 촉매·시약·조건:</b> <span style="font-family:var(--f-mono)">${esc(q.condAns)}</span></div>
-    <div style="color:var(--muted);font-size:13px">${esc(R.sub)}</div>`;
+    <div style="color:var(--muted);font-size:13px">${esc(R.sub)}</div>
+    <div class="drill-summary">
+      <div class="ds-flow"><b>메커니즘 흐름:</b> ${esc(stepFlow)}</div>
+      ${conceptTxt ? `<div class="ds-item"><b>핵심 특징:</b> ${esc(conceptTxt)}</div>` : ''}
+      ${lastConcept ? `<div class="ds-item"><b>마무리 정리:</b> ${esc(lastConcept)}</div>` : ''}
+      ${doneTxt && doneTxt !== conceptTxt ? `<div class="ds-item"><b>생성물·조건 포인트:</b> ${esc(doneTxt)}</div>` : ''}
+      ${watchTxt ? `<div class="ds-watch"><b>주의:</b> ${esc(watchTxt)}</div>` : ''}
+    </div>`;
   ansBox.hidden = false;
 }
 
