@@ -525,6 +525,10 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
   background:var(--warn-bg,rgba(245,158,11,.10));border-left:3px solid var(--warn,#d97706);
 }
 
+.drill-reset-btn{color:var(--bad);border-color:var(--line)}
+.drill-reset-btn:hover{border-color:var(--bad);background:var(--bad-bg,rgba(239,68,68,.08))}
+.drill-done-box{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+
 </style>
 </head>
 <body>
@@ -610,6 +614,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
             <button type="button" class="pill" data-val="typing" aria-pressed="false">직접 입력</button>
           </div>
           <div class="drill-stats" id="drillStats"></div>
+          <button type="button" class="pill sm drill-reset-btn" id="drillResetBtn" title="맞춘 문제·오답 노트 초기화">기록 초기화</button>
         </div>
         <div class="drill-row">
           <span class="drill-label">출제 묶음</span>
@@ -4714,6 +4719,7 @@ function buildTabs(){
 // ---------- 반응 이름 · 촉매/시약 빈칸 채우기 드릴 ----------
 const DRILL_WRONG_KEY = 'arrowlab.drillWrong';
 const DRILL_CATS_KEY = 'arrowlab.drillCats';
+const DRILL_MASTERED_KEY = 'arrowlab.drillMastered';
 let DRILL = {
   type: 'both',      // 'both' | 'cond' | 'name'
   input: 'choice',   // 'choice' | 'typing'
@@ -4723,15 +4729,23 @@ let DRILL = {
   done: false,
   stats: { ok: 0, total: 0, streak: 0 },
   wrongSet: new Set(),
+  masteredSet: new Set(),
 };
 
 try {
   const saved = JSON.parse(localStorage.getItem(DRILL_WRONG_KEY) || '[]');
   if (Array.isArray(saved)) DRILL.wrongSet = new Set(saved);
 } catch (_) {}
+try {
+  const savedM = JSON.parse(localStorage.getItem(DRILL_MASTERED_KEY) || '[]');
+  if (Array.isArray(savedM)) DRILL.masteredSet = new Set(savedM);
+} catch (_) {}
 
 function saveDrillWrong() {
   try { localStorage.setItem(DRILL_WRONG_KEY, JSON.stringify([...DRILL.wrongSet])); } catch (_) {}
+}
+function saveDrillMastered() {
+  try { localStorage.setItem(DRILL_MASTERED_KEY, JSON.stringify([...DRILL.masteredSet])); } catch (_) {}
 }
 
 // 유연한 화학식/반응명 정규화 (아래첨자·위첨자·대시·공백·대소문자·한글 별칭)
@@ -4965,14 +4979,15 @@ function pickConditionDistractors(rxIndex) {
   return shuf([ans, ...opts.slice(0, 3)]);
 }
 
-function getDrillPool(ignoreCats) {
+function getDrillPool(ignoreCats, includeMastered) {
   return REACTIONS.map((r, i) => i).filter(i => {
     const R = REACTIONS[i];
     if (!SCHEME[R.id] || !SCHEME[R.id].c || !nrOf(i)) return false;
     if (DRILL.sec === 'wrong') {
       if (!DRILL.wrongSet.has(R.id)) return false;
-    } else if (DRILL.sec !== 'all' && R.sec !== DRILL.sec) {
-      return false;
+    } else {
+      if (DRILL.sec !== 'all' && R.sec !== DRILL.sec) return false;
+      if (!includeMastered && DRILL.masteredSet.has(R.id)) return false;
     }
     if (!ignoreCats && DRILL.cats) {
       if (!DRILL.cats.has(tabLabel(R.g))) return false;
@@ -4998,7 +5013,7 @@ function renderDrillCatChecks() {
     } catch (_) {}
     DRILL.cats = loaded || new Set(allCats);
   }
-  const secPool = getDrillPool(true);
+  const secPool = getDrillPool(true, true);
   const counts = {};
   for (const c of allCats) counts[c] = 0;
   for (const i of secPool) {
@@ -5030,19 +5045,35 @@ function updateDrillScopeCount() {
   const el = $('drillScopeCnt');
   if (!el || !DRILL.cats) return;
   const totalCats = new Set(REACTIONS.map(r => tabLabel(r.g))).size;
-  const nPool = getDrillPool().length;
-  el.textContent = `${DRILL.cats.size}/${totalCats}개 분류 · ${nPool}문제`;
+  const remPool = getDrillPool(false, false).length;
+  const totPool = getDrillPool(false, true).length;
+  el.textContent = DRILL.sec === 'wrong'
+    ? `${DRILL.cats.size}/${totalCats}개 분류 · ${remPool}문제`
+    : `${DRILL.cats.size}/${totalCats}개 분류 · 남은 ${remPool}/${totPool}문제`;
 }
 
 function updateDrillMetaUI() {
   const st = $('drillStats');
   if (st) {
     const acc = DRILL.stats.total ? Math.round((DRILL.stats.ok / DRILL.stats.total) * 100) : 0;
-    st.innerHTML = `<span>정답 <b>${DRILL.stats.ok}/${DRILL.stats.total}</b>${DRILL.stats.total ? ` (${acc}%)` : ''}</span><span>연속 <b>${DRILL.stats.streak}</b></span><span>오답 노트 <b>${DRILL.wrongSet.size}</b></span>`;
+    const totScope = getDrillPool(false, true).length;
+    const remScope = getDrillPool(false, false).length;
+    const doneScope = DRILL.sec === 'wrong' ? 0 : Math.max(0, totScope - remScope);
+    st.innerHTML = `<span>정답 <b>${DRILL.stats.ok}/${DRILL.stats.total}</b>${DRILL.stats.total ? ` (${acc}%)` : ''}</span><span>완료 <b>${doneScope}/${totScope}</b></span><span>오답 <b>${DRILL.wrongSet.size}</b></span>`;
   }
   const wrongPill = document.querySelector('#drillSecPills [data-val="wrong"]');
   if (wrongPill) wrongPill.textContent = `오답 복습 (${DRILL.wrongSet.size})`;
   updateDrillScopeCount();
+}
+
+function resetDrillProgress() {
+  DRILL.masteredSet.clear();
+  DRILL.wrongSet.clear();
+  DRILL.stats = { ok: 0, total: 0, streak: 0 };
+  saveDrillMastered();
+  saveDrillWrong();
+  updateDrillMetaUI();
+  nextDrillQuestion();
 }
 
 function renderDrillScheme(maskCond) {
@@ -5067,10 +5098,21 @@ function nextDrillQuestion(forcedIndex) {
   const card = $('drillCard');
   if (!pool.length) {
     DRILL.cur = null;
-    const msgTxt = DRILL.cats && DRILL.cats.size === 0
-      ? '시험 범위 체크박스에서 최소 1개 이상의 분류를 선택해 주세요.'
-      : (DRILL.sec === 'wrong' ? '오답 노트가 비어 있습니다! 다른 범위에서 연습해 보세요.' : '선택한 조건에 해당하는 반응이 없습니다. 시험 범위나 묶음을 넓혀 보세요.');
-    card.innerHTML = `<p class="msg">${msgTxt}</p>`;
+    const totScope = getDrillPool(false, true).length;
+    if (DRILL.cats && DRILL.cats.size === 0) {
+      card.innerHTML = `<p class="msg">시험 범위 체크박스에서 최소 1개 이상의 분류를 선택해 주세요.</p>`;
+    } else if (DRILL.sec === 'wrong') {
+      card.innerHTML = `<p class="msg">오답 노트가 비어 있습니다! 다른 묶음에서 연습해 보세요.</p>`;
+    } else if (totScope > 0) {
+      card.innerHTML = `<div class="drill-done-box">
+        <p class="msg ok">🎉 선택한 시험 범위(${totScope}문제)를 모두 맞췄습니다!</p>
+        <button type="button" class="btn primary" id="drillScopeResetBtn">기록 초기화하고 다시 풀기</button>
+      </div>`;
+      const rb = $('drillScopeResetBtn');
+      if (rb) rb.addEventListener('click', resetDrillProgress);
+    } else {
+      card.innerHTML = `<p class="msg">선택한 조건에 해당하는 반응이 없습니다. 시험 범위나 묶음을 넓혀 보세요.</p>`;
+    }
     updateDrillMetaUI();
     return;
   }
@@ -5103,6 +5145,8 @@ function nextDrillQuestion(forcedIndex) {
   };
   DRILL.done = false;
   renderDrillCard();
+  const resetBtn = $('drillResetBtn');
+  if (resetBtn) resetBtn.addEventListener('click', resetDrillProgress);
   updateDrillMetaUI();
 }
 
@@ -5388,11 +5432,14 @@ function checkDrillAnswer() {
     DRILL.stats.ok++;
     DRILL.stats.streak++;
     DRILL.wrongSet.delete(q.id);
+    DRILL.masteredSet.add(q.id);
   } else {
     DRILL.stats.streak = 0;
     DRILL.wrongSet.add(q.id);
+    DRILL.masteredSet.delete(q.id);
   }
   saveDrillWrong();
+  saveDrillMastered();
   updateDrillMetaUI();
   renderDrillScheme(false);
 
@@ -5461,6 +5508,8 @@ function initDrillControls() {
     renderDrillCatChecks();
     nextDrillQuestion();
   }));
+  const resetBtn = $('drillResetBtn');
+  if (resetBtn) resetBtn.addEventListener('click', resetDrillProgress);
   updateDrillMetaUI();
 }
 
