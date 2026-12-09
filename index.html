@@ -108,15 +108,16 @@ body{
   gap:20px;align-items:start;
   padding:18px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));
 }
-body.testing .shell,body.drilling .shell{
+body.testing .shell,body.drilling .shell,body.comparing .shell{
   grid-template-columns:minmax(0,1fr);max-width:920px;
 }
-body.testing #sidebar,body.drilling #sidebar,
-body.testing .drawer-btn,body.drilling .drawer-btn,
-body.testing #quizBtn,body.drilling #quizBtn{display:none!important}
-body.drilling #practiceWrap{display:none!important}
+body.testing #sidebar,body.drilling #sidebar,body.comparing #sidebar,
+body.testing .drawer-btn,body.drilling .drawer-btn,body.comparing .drawer-btn,
+body.testing #quizBtn,body.drilling #quizBtn,body.comparing #quizBtn{display:none!important}
+body.drilling #practiceWrap,body.comparing #practiceWrap{display:none!important}
 body.testing #drillPanel{display:none!important}
 body:not(.drilling) #drillPanel{display:none!important}
+body:not(.comparing) #comparePanel{display:none!important}
 
 /* ---------- Single Sidebar (Desktop Column / Mobile Slide-Over Drawer) ---------- */
 .sidebar{
@@ -477,8 +478,8 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
   .drawer-btn span{display:none}
   .top-actions{gap:4px}
   .icon-btn{min-width:34px;min-height:34px;padding:4px 8px;font-size:12px}
-  .mode-nav{order:3;width:100%;margin-left:0;display:grid;grid-template-columns:repeat(3,1fr)}
-  .mode-btn{padding:6px 4px;font-size:12px;text-align:center}
+  .mode-nav{order:3;width:100%;margin-left:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mode-btn{padding:6px 2px;font-size:11.5px;text-align:center;white-space:nowrap}
   .panel{padding:14px 12px}
   .rx-header{padding:12px}
   .rx-title{font-size:18px}
@@ -529,6 +530,39 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
 .drill-reset-btn:hover{border-color:var(--bad);background:var(--bad-bg,rgba(239,68,68,.08))}
 .drill-done-box{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 
+/* ---------- 한눈에 비교표 빈칸 채우기 ---------- */
+.cmp-tabs{flex-wrap:wrap;gap:6px}
+.cmp-picker{
+  margin:12px 0;padding:12px 14px;border-radius:12px;
+  background:var(--bg2,rgba(128,128,128,.06));border:1px solid var(--line);
+}
+.cmp-qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:13.5px;color:var(--ink)}
+.cmp-fb.bad{color:var(--bad);font-size:12.5px;font-weight:600}
+.cmp-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.cmp-opt{
+  text-align:left;padding:9px 12px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:13px;line-height:1.45;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.cmp-opt:hover{border-color:var(--arrow)}
+.cmp-opt.bad{border-color:var(--bad);color:var(--bad);opacity:.65}
+.cmp-msg{margin:0;font-size:13.5px;color:var(--ink)}
+.cmp-msg.ok{color:var(--ok);font-weight:600}
+.cmp-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.5;min-width:620px}
+.cmp-table th,.cmp-table td{padding:9px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;text-align:left}
+.cmp-table th:last-child,.cmp-table td:last-child{border-right:none}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-table thead th{background:var(--bg2,rgba(128,128,128,.08));font-weight:700;color:var(--ink);white-space:nowrap}
+.cmp-blank{
+  width:100%;min-height:32px;padding:4px 8px;border-radius:7px;border:1.5px dashed var(--arrow);
+  background:var(--accent-bg,rgba(4,193,190,.08));color:var(--arrow);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+}
+.cmp-blank.active{border-style:solid;box-shadow:0 0 0 2px var(--accent-bg,rgba(4,193,190,.25))}
+.cmp-blank.bad{border-color:var(--bad);color:var(--bad)}
+.cmp-filled.ok{color:var(--ok);font-weight:600}
+.cmp-filled.rev{color:var(--arrow);font-weight:500}
+
 </style>
 </head>
 <body>
@@ -547,6 +581,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
     <nav class="mode-nav" aria-label="학습 모드">
       <button type="button" class="mode-btn" data-mode="practice" aria-pressed="true">화살표 연습</button>
       <button type="button" class="mode-btn" data-mode="drill" aria-pressed="false">이름·촉매 빈칸</button>
+      <button type="button" class="mode-btn" data-mode="compare" aria-pressed="false">비교표 빈칸</button>
       <button type="button" class="mode-btn" data-mode="test" aria-pressed="false">종합 테스트</button>
     </nav>
 
@@ -640,6 +675,9 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
       <div class="drill-card" id="drillCard"></div>
     </section>
 
+    <!-- 신규: 한눈에 비교표 빈칸 채우기 -->
+    <section class="panel" id="comparePanel" aria-label="한눈에 비교표 빈칸 채우기"></section>
+
     <!-- 화살표 밀기 메인 연습 영역 -->
     <div id="practiceWrap" style="display:flex;flex-direction:column;gap:14px">
       <div class="rx-header" id="rxHeader">
@@ -726,7 +764,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
             <div><b>반쪽 화살표</b><br>라디칼 단계(Fukuyama 인돌 합성 등)에서는 전자 하나만 움직입니다. 같은 출발점에서 두 번 그릴 수 있고 화살촉이 한쪽만 있습니다.</div>
             <div><b>글자 속 H</b><br>CH₂ 같은 표기의 H는 반응에 쓰이지 않는 수소입니다. 따로 그려진 H가 이동하는 수소입니다.</div>
           </div>
-          <p class="fine">약식 표기: Na⁺ 같은 반대 이온과 용매는 그리지 않았고, 에놀레이트는 공명 구조 한쪽만 그렸으며, 입체화학은 일부 반응(Mitsunobu 등)에만 표시했습니다. Pd 교차 결합은 산화적 첨가·트랜스메탈화·환원적 제거를 형식적인 화살표로 나타냈습니다. 금속 표면·단일 전자 이동이 관여하는 일부 반응(Clemmensen, Birch, Thioacetal 등)은 학습용 2전자 이동 화살표로 단순화해 나타냈고, Acyloin·Sharpless·Woodward 등은 제외했습니다. 전체 반응식 구조는 RDKit 좌표로 렌더링됩니다.</p>
+          <p class="fine">약식 표기: Na⁺ 같은 반대 이온과 용매는 그리지 않았고, 에놀레이트는 공명 구조 한쪽만 그렸으며, 입체화학은 일부 반응(Mitsunobu 등)에만 표시했습니다. Pd 교차 결합은 산화적 첨가·트랜스메탈화·환원적 제거를 형식적인 화살표로 나타냈습니다. 금속 표면·단일 전자 이동이 관여하는 일부 반응(Clemmensen, Birch, Thioacetal, Acyloin 등)은 학습용 2전자 이동 화살표로 단순화해 나타냈습니다. 전체 반응식 구조는 RDKit 좌표로 렌더링됩니다.</p>
         </div>
       </details>
     </div>
@@ -5570,6 +5608,948 @@ function initDrillControls() {
   updateDrillMetaUI();
 }
 
+const COMPARE_TABLES=[
+  {
+    "id": "olef",
+    "title": "올레핀화 비교",
+    "headers": [
+      "반응",
+      "시약",
+      "친핵체 / 핵심 중간체",
+      "부산물",
+      "E/Z 선택성",
+      "범위·특징"
+    ],
+    "rows": [
+      [
+        "Wittig",
+        "Ph₃P⁺CH₂R X⁻ + 염기 (RLi, NaH, NaOR)",
+        "phosphonium ylide / (betaine), oxaphosphetane",
+        "Ph₃P=O (물에 안 녹음, 분리 어려움)",
+        "nonstabilized → Z, stabilized → E, semistabilized → 낮음; Schlosser → E",
+        "알데하이드 > 케톤, 에스터·아마이드 공존; 입체 장애 케톤에 약함"
+      ],
+      [
+        "HWE",
+        "(RO)₂P(O)CH₂EWG + 염기 (NaH, EtO⁻, MHMDS)",
+        "phosphonate carbanion / oxaphosphetane",
+        "(RO)₂PO₂⁻ (수용성)",
+        "E (Still–Gennari, Ando → Z)",
+        "EWG 필요, 더 친핵성, 입체 장애 케톤도 반응, α-알킬화 가능"
+      ],
+      [
+        "Peterson",
+        "R₃Si–CHR⁻ (RLi, LDA, 금속–할로젠 교환)",
+        "α-silyl carbanion / β-hydroxysilane, oxasiletanide",
+        "R₃SiO⁻ → (Me₃Si)₂O (휘발성)",
+        "순수 β-hydroxysilane에서 염기 syn / 산 anti로 E·Z 모두",
+        "입체 장애 케톤에 좋음; 에놀화, 강산·강염기 조건"
+      ],
+      [
+        "Julia–Lythgoe",
+        "PhSO₂CH₂R + BuLi → RCHO → Ac₂O → Na(Hg)/MeOH",
+        "α-sulfonyl carbanion / β-acyloxysulfone, vinyl radical",
+        "PhSO₂Na, 카복실레이트",
+        "높은 E (중간체 입체 무관)",
+        "세 단계, 이·삼·사치환 알켄"
+      ],
+      [
+        "변형 Julia",
+        "HetSO₂CH₂R (BT, PT, PYR) + LDA/MHMDS + RCHO",
+        "β-alkoxy sulfone → Smiles → sulfinate",
+        "SO₂ + Het–O⁻",
+        "BT·PT → E, TBT(알릴·벤질) → 공액 Z",
+        "한 플라스크, 첨가 단계가 선택성 결정"
+      ],
+      [
+        "Takai",
+        "CHX₃ 또는 RCHI₂ + CrCl₂ (과량)",
+        "gem-dichromium / β-oxychromium",
+        "Cr(III) 염",
+        "E (X = Cl 최고)",
+        "알데하이드만, 비염기성, 작용기 허용; vinyl halide → 교차 짝지음"
+      ],
+      [
+        "Shapiro",
+        "ArSO₂NHNH₂ 후 RLi ≥ 2당량",
+        "dianion → vinyl diazenide → vinyllithium",
+        "ArSO₂Li, N₂",
+        "(위치 선택성) 덜 치환된 알켄",
+        "탄소 추가 없음, vinyllithium을 친전자체로 포획 가능"
+      ]
+    ]
+  },
+  {
+    "id": "alk",
+    "title": "알킬화 비교",
+    "headers": [
+      "방법",
+      "친핵체",
+      "친전자체",
+      "조건",
+      "장점",
+      "문제점"
+    ],
+    "rows": [
+      [
+        "Friedel–Crafts 알킬화",
+        "전자 풍부 방향족 고리",
+        "카보양이온 (R–X/AlCl₃, 알켄 + HCl/AlCl₃, 알코올 + 산)",
+        "루이스 산 촉매량",
+        "방향족 C–H 직접 알킬화",
+        "재배열, 다중 알킬화, EWG 고리 불가, 가역"
+      ],
+      [
+        "(비교) FC 아실화",
+        "전자 풍부 방향족 고리",
+        "acylium (RCOCl/AlCl₃, 무수물)",
+        "루이스 산 >1당량",
+        "재배열 거의 없음, 단일 아실화",
+        "루이스 산 과량·폐기, 아민 기질 불가"
+      ],
+      [
+        "직접 에놀레이트 알킬화",
+        "에놀레이트 (염기)",
+        "R–X (SN2)",
+        "강염기",
+        "—",
+        "다중 알킬화, 열역학/동역학 에놀레이트 위치 혼합 (슬라이드 18쪽)"
+      ],
+      [
+        "Stork enamine",
+        "enamine (2차 아민 + 카보닐)",
+        "활성화된 R–X, Michael 받개, 아실 할라이드",
+        "중성, 마지막에 가수분해",
+        "단일 알킬화, 덜 치환된 쪽, 산·염기 민감 기질 가능",
+        "3° 할라이드 불가(제거), 활성화된 친전자체 필요"
+      ]
+    ]
+  },
+  {
+    "id": "red",
+    "title": "환원 비교",
+    "headers": [
+      "반응",
+      "시약",
+      "최종 결과",
+      "환경",
+      "특징"
+    ],
+    "rows": [
+      [
+        "Wolff–Kishner",
+        "N₂H₄, KOH, 약 200 °C",
+        "C=O → CH₂",
+        "강염기·고열",
+        "산에 약한 기질에 적합"
+      ],
+      [
+        "Clemmensen",
+        "Zn(Hg), conc. HCl",
+        "C=O → CH₂",
+        "강산",
+        "염기에 약한 기질에 적합, Hg"
+      ],
+      [
+        "촉매 수소화",
+        "H₂, Pd/C 또는 Pt/C",
+        "벤질 케톤 → CH₂, 일반 케톤 → CH–OH",
+        "중성, 고압",
+        "다른 불포화도 함께 환원"
+      ],
+      [
+        "싸이오아세탈",
+        "①HS(CH₂)₂SH/BF₃ ②Raney Ni",
+        "C=O → CH₂",
+        "온화",
+        "두 단계, 냄새"
+      ],
+      [
+        "Noyori",
+        "H₂, Ru–BINAP/다이아민 (염기 첨가)",
+        "C=O → 키랄 CH–OH",
+        "약염기~염기성 (무염기형 촉매 시 중성)",
+        "거울상 선택적, 금속-리간드 이중기능"
+      ],
+      [
+        "MPV",
+        "Al(OiPr)₃, iPrOH",
+        "C=O → CH–OH",
+        "온화, 가역",
+        "화학선택성(다른 작용기 보존)"
+      ],
+      [
+        "Birch",
+        "Na/NH₃(l), ROH",
+        "방향족 → 1,4-다이엔",
+        "–33 °C",
+        "치환기 위치 규칙"
+      ]
+    ]
+  },
+  {
+    "id": "ox1",
+    "title": "산화 1 (알코올)",
+    "headers": [
+      "시약",
+      "조건",
+      "1차 알코올 →",
+      "핵심 이탈기/활성종",
+      "특징"
+    ],
+    "rows": [
+      [
+        "Jones (CrO₃, H₂SO₄)",
+        "수용액 산, 아세톤",
+        "카복실산",
+        "Cr(VI)→Cr(IV)",
+        "싸고 대량 가능, 독성 Cr, 강산"
+      ],
+      [
+        "PCC / PDC",
+        "무수 CH₂Cl₂",
+        "알데하이드",
+        "Cr",
+        "온화한 크롬"
+      ],
+      [
+        "Oppenauer",
+        "Al(OiPr)₃, 과량 아세톤",
+        "(1차는 느림)",
+        "Al 알콕사이드 + 아세톤(H 수용체)",
+        "2차 선택적, 알돌 부반응"
+      ],
+      [
+        "Kornblum",
+        "DMSO, 150 °C, NaHCO₃",
+        "알데하이드",
+        "Me₂S",
+        "토실레이트에서 출발, 고온"
+      ],
+      [
+        "Pfitzner–Moffatt",
+        "DMSO, DCC, H₃PO₄",
+        "알데하이드",
+        "Me₂S",
+        "DCU 제거 어려움"
+      ],
+      [
+        "Albright–Goldman",
+        "DMSO, Ac₂O",
+        "알데하이드",
+        "Me₂S",
+        "아세틸화 부반응(💡)"
+      ],
+      [
+        "Corey–Kim",
+        "NCS, DMS, Et₃N, -25 °C",
+        "알데하이드",
+        "Me₂S",
+        "알릴/벤질은 할라이드로"
+      ],
+      [
+        "Swern",
+        "DMSO, (COCl)₂, Et₃N, -78 °C",
+        "알데하이드",
+        "Me₂S",
+        "저온, 악취, CO 발생"
+      ],
+      [
+        "Dess–Martin",
+        "DMP, 실온, 중성",
+        "알데하이드",
+        "I(V)→I(III)",
+        "온화, 비쌈"
+      ]
+    ]
+  },
+  {
+    "id": "ox2",
+    "title": "산화 2 (알켄·카보닐)",
+    "headers": [
+      "반응",
+      "시약",
+      "핵심 선택성",
+      "입체화학",
+      "주의점"
+    ],
+    "rows": [
+      [
+        "Rubottom",
+        "실릴 에놀 에터 + mCPBA",
+        "α-탄소에 OH",
+        "시스템에 따라 입체선택적 (이환계)",
+        "에폭사이드 중간체, 완충 필요한 기질"
+      ],
+      [
+        "Baeyer–Villiger",
+        "과산 (mCPBA, CF₃CO₃H)",
+        "더 치환된 기 이동",
+        "이동 탄소 입체 보존",
+        "과산 안전"
+      ],
+      [
+        "Wacker–Tsuji",
+        "PdCl₂/CuCl₂/O₂/H₂O",
+        "말단 알켄 → 메틸 케톤",
+        "—",
+        "Cl⁻ 조건, 말단 알켄 선호"
+      ],
+      [
+        "Upjohn",
+        "OsO₄ cat./NMO",
+        "syn-다이올",
+        "알켄 입체 → 다이올 입체 (입체특이적)",
+        "OsO₄ 독성, 알카인 불반응"
+      ],
+      [
+        "KMnO₄ (차갑고 염기성)",
+        "KMnO₄",
+        "syn-다이올",
+        "syn",
+        "C–C 절단 부반응"
+      ],
+      [
+        "Woodward",
+        "I₂/AgOAc/wet AcOH",
+        "syn-다이올 (OsO₄ 반대 면)",
+        "각 탄소 1회 반전(이웃기 관여) → 반대 면 syn",
+        "물 있어야 cis, 무수면 Prévost(trans)"
+      ],
+      [
+        "Sharpless AD",
+        "OsO₄/(DHQD)₂PHAL 등/K₃Fe(CN)₆",
+        "거울상선택적 syn-다이올",
+        "리간드 선택 (α/β)",
+        "LAC, AD-mix"
+      ],
+      [
+        "Sharpless 에폭시화",
+        "Ti(OiPr)₄/DET/TBHP",
+        "알릴 알코올만",
+        "DET 키랄성으로 제어",
+        "수분 배제, 분자체"
+      ]
+    ]
+  },
+  {
+    "id": "cond",
+    "title": "축합 비교",
+    "headers": [
+      "반응",
+      "친핵체(탄소)",
+      "친전자체",
+      "촉매/염기",
+      "생성물",
+      "구동력"
+    ],
+    "rows": [
+      [
+        "Claisen",
+        "에스터 에놀레이트",
+        "에스터",
+        "알콕사이드 1당량 이상",
+        "β-케토 에스터",
+        "생성물 에놀레이트 형성"
+      ],
+      [
+        "Dieckmann",
+        "분자 내 에스터 에놀레이트",
+        "에스터",
+        "알콕사이드",
+        "고리 β-케토 에스터",
+        "생성물 에놀레이트"
+      ],
+      [
+        "Stobbe",
+        "석신산 에스터 에놀레이트",
+        "알데하이드/케톤",
+        "알콕사이드/KOtBu",
+        "알킬리덴 석신산 모노에스터",
+        "락톤 개환"
+      ],
+      [
+        "Acyloin",
+        "에스터 + Na (환원)",
+        "",
+        "Na (SET)",
+        "α-하이드록시 케톤",
+        "환원적 커플링"
+      ],
+      [
+        "Benzoin",
+        "시아노하이드린 카바니온",
+        "알데하이드",
+        "CN⁻ 또는 NHC",
+        "α-하이드록시 케톤",
+        "극성 반전"
+      ],
+      [
+        "Aldol",
+        "에놀/에놀레이트",
+        "알데하이드/케톤",
+        "산 또는 염기",
+        "β-하이드록시 카보닐 또는 enone",
+        "탈수 (공액)"
+      ],
+      [
+        "Knoevenagel",
+        "활성 메틸렌 에놀레이트",
+        "알데하이드",
+        "피페리딘 등",
+        "치환 알켄",
+        "탈수 (공액)"
+      ],
+      [
+        "Mannich",
+        "에놀",
+        "이미늄 이온",
+        "산",
+        "β-아미노 카보닐",
+        "이미늄의 높은 친전자성"
+      ]
+    ]
+  },
+  {
+    "id": "rearr1",
+    "title": "재배열 1",
+    "headers": [
+      "반응",
+      "기질",
+      "조건",
+      "무엇이 어디로 이동",
+      "핵심 중간체",
+      "생성물"
+    ],
+    "rows": [
+      [
+        "Wagner–Meerwein",
+        "알코올, 알켄, 할라이드",
+        "산, 루이스 산",
+        "H·알킬·아릴: C → C⁺",
+        "카보양이온",
+        "골격이 바뀐 알켄/치환체"
+      ],
+      [
+        "Pinacol",
+        "1,2-다이올",
+        "H₂SO₄ 등",
+        "C → C⁺",
+        "카보양이온 → 옥소카베늄",
+        "케톤/알데하이드"
+      ],
+      [
+        "Benzilic acid",
+        "α-다이케톤 (α-H 없음)",
+        "OH⁻, 이후 H⁺",
+        "C → C=O",
+        "사면체 알콕사이드",
+        "α-하이드록시산"
+      ],
+      [
+        "α-케톨",
+        "α-하이드록시 케톤",
+        "염기 또는 루이스 산 (가역)",
+        "C → C=O",
+        "알콕사이드",
+        "이성질 α-하이드록시 케톤"
+      ],
+      [
+        "Wolff",
+        "α-다이아조 케톤",
+        "Ag(I), hν, 가열",
+        "C → 카벤성 C",
+        "케텐",
+        "산/에스터/아마이드 (동족화, 고리 축소)"
+      ],
+      [
+        "[1,2]-Wittig",
+        "에터",
+        "RLi",
+        "O 위의 R → C",
+        "α-옥시 카바니온, 라디칼 쌍",
+        "2차/3차 알코올"
+      ],
+      [
+        "Stevens",
+        "4차 암모늄/설포늄염",
+        "염기",
+        "N(S) 위의 R → C",
+        "일라이드, 라디칼 쌍",
+        "3차 아민/설파이드"
+      ],
+      [
+        "Sommelet–Hauser",
+        "벤질 4차 암모늄염",
+        "NaNH₂/NH₃(l)",
+        "[2,3]: CH₂ → 고리 오쏘 C",
+        "일라이드",
+        "오쏘 치환 벤질아민"
+      ],
+      [
+        "Beckmann",
+        "옥심",
+        "산",
+        "anti 기: C → N",
+        "나이트릴륨 이온",
+        "아마이드/락탐"
+      ],
+      [
+        "Curtius",
+        "아실 아자이드",
+        "가열 (–N₂)",
+        "C → N",
+        "(협동)",
+        "아이소사이아네이트 → 아민 등"
+      ],
+      [
+        "Lossen",
+        "O-활성화 하이드록삼산",
+        "염기",
+        "C → N",
+        "(협동)",
+        "아이소사이아네이트 → 아민 등"
+      ]
+    ]
+  },
+  {
+    "id": "rearr2",
+    "title": "재배열 2 (페리고리)",
+    "headers": [
+      "반응",
+      "관여 원자 (TS)",
+      "조건",
+      "구동력",
+      "대표 생성물",
+      "입체 규칙"
+    ],
+    "rows": [
+      [
+        "Cope",
+        "C1=C2–C3–C4–C5=C6, [3,3] 6원자",
+        "150~260 °C (공액 치환기 시 저온, 고리 변형·촉매 시 실온 이하)",
+        "더 치환된/공액 알켄, 고리 변형 해소 (가역)",
+        "이성질 1,5-다이엔",
+        "의자형, equatorial → E"
+      ],
+      [
+        "Oxy-Cope",
+        "C3에 OH, [3,3]",
+        "가열",
+        "에놀 → C=O 토토머화",
+        "δ,ε-불포화 카보닐",
+        "의자형, 키랄성 전달"
+      ],
+      [
+        "Anionic oxy-Cope",
+        "C3에 O⁻K⁺, [3,3]",
+        "KH (+18-crown-6), 실온 근처",
+        "비가역 에놀레이트, 10¹⁰~10¹⁷배 가속",
+        "δ,ε-불포화 카보닐 (산 후처리)",
+        "의자형, 키랄성 전달"
+      ],
+      [
+        "Claisen",
+        "O가 3번 (알릴 바이닐 에터), [3,3]",
+        "가열 또는 루이스 산",
+        "C=O 형성 (약 20 kcal/mol)",
+        "γ,δ-불포화 카보닐",
+        "의자형, C4 치환기 equatorial → E, C4 → C6 키랄성 전달"
+      ],
+      [
+        "방향족 Claisen",
+        "아릴 알릴 에터, [3,3]",
+        "가열",
+        "C=O 후 토토머화로 방향족성 회복",
+        "o-알릴페놀 (오쏘가 막히면 p-)",
+        "알릴 자리 뒤집힘"
+      ],
+      [
+        "3-aza-Cope (aza-Claisen)",
+        "N이 3번, [3,3]",
+        "중성 170~250 °C, 전하/LA 25~110 °C",
+        "C=N 형성, 전하가 가속",
+        "γ,δ-불포화 이민/이미늄",
+        "의자형, quasi-equatorial"
+      ],
+      [
+        "2-aza-Cope (+Mannich)",
+        "N⁺가 2번 (이미늄), [3,3]",
+        "아민 + 알데하이드, 산(CSA, TFA), 가열",
+        "뒤따르는 Mannich에서 C=O 형성 (비가역)",
+        "3-아실피롤리딘, 고리 확장 케톤",
+        "의자형, 키랄성 전달"
+      ],
+      [
+        "Mislow–Evans",
+        "S⁺–O⁻ + 알릴, [2,3] 5원자",
+        "가열, 티오필 (P(OMe)₃, Et₂NH 등)",
+        "전하 중화 + 티오필의 설페네이트 소모",
+        "1,3-자리옮김된 알릴 알코올",
+        "E 선택 (포스파이트·아민 티오필)"
+      ],
+      [
+        "설포늄 일라이드 [2,3]",
+        "S⁺–C⁻ + 알릴, [2,3]",
+        "일라이드 생성 조건 (일반 지식: 염기 또는 금속 카벤)",
+        "전하 중화, C–C 결합 형성",
+        "호모알릴 설파이드",
+        "(슬라이드에 없음)"
+      ],
+      [
+        "[2,3]-Meisenheimer",
+        "N⁺–O⁻ + 알릴, [2,3]",
+        "가열",
+        "전하 중화",
+        "O-알릴 하이드록실아민",
+        "키랄성 전달 가능, β-H 있으면 Cope 제거 경쟁"
+      ]
+    ]
+  },
+  {
+    "id": "coup",
+    "title": "교차 커플링",
+    "headers": [
+      "반응",
+      "TM 쪽 시약",
+      "OA 쪽",
+      "촉매"
+    ],
+    "rows": [
+      [
+        "Kumada",
+        "R–MgBr",
+        "R–X",
+        "Pd 또는 Ni"
+      ],
+      [
+        "Heck",
+        "알켄",
+        "R–X",
+        "Pd"
+      ],
+      [
+        "Sonogashira",
+        "알카인",
+        "R–X",
+        "Pd + CuI(공촉매)"
+      ],
+      [
+        "Negishi",
+        "R–Zn–X",
+        "R–X",
+        "Pd 또는 Ni"
+      ],
+      [
+        "Stille",
+        "R–Sn–R₃",
+        "R–X",
+        "Pd"
+      ],
+      [
+        "Suzuki",
+        "R–B(OR)₂",
+        "R–X",
+        "Pd"
+      ],
+      [
+        "Hiyama",
+        "R–Si–R₃",
+        "R–X",
+        "Pd"
+      ],
+      [
+        "Buchwald–Hartwig",
+        "R₂N–H(아민)",
+        "R–X",
+        "Pd"
+      ]
+    ]
+  },
+  {
+    "id": "add",
+    "title": "헤테로고리·추가 반응",
+    "headers": [
+      "반응",
+      "핵심 출발물질",
+      "핵심 단계",
+      "생성물"
+    ],
+    "rows": [
+      [
+        "Knorr 피롤",
+        "α-아미노 케톤 + 활성 메틸렌",
+        "이민 → 엔아민 → 분자 내 알돌형 고리화 → 탈수",
+        "치환 피롤 (C3에 EWG)"
+      ],
+      [
+        "Fischer",
+        "ArNHNH₂ + 케톤/알데하이드",
+        "하이드라존 → ene-hydrazine → [3,3] (N–N 절단) → −NH₃",
+        "2,3-치환 인돌"
+      ],
+      [
+        "Buchwald",
+        "ArBr + 하이드라존",
+        "Pd C–N 커플링 → Fischer",
+        "2,3-치환 인돌"
+      ],
+      [
+        "Bartoli",
+        "o-치환 ArNO₂ + 바이닐 MgBr ×3",
+        "나이트로소 → O-바이닐 하이드록실아민 → [3,3] (N–O 절단)",
+        "7-치환 인돌"
+      ],
+      [
+        "Larock",
+        "o-아이오도아닐린 + 내부 알카인",
+        "산화적 첨가 → syn-삽입 → 환원적 제거",
+        "2,3-이치환 인돌 (큰 기 C2)"
+      ],
+      [
+        "Madelung",
+        "N-아실-o-톨루이딘",
+        "강염기 다이음이온 → 분자 내 아마이드 공격 → 탈수",
+        "2-치환 인돌"
+      ],
+      [
+        "Smith",
+        "N-TMS-o-톨루이딘 + 에스터",
+        "다이리튬 → 아실화 → 헤테로원자 Peterson",
+        "2-치환 인돌"
+      ],
+      [
+        "Nenitzescu",
+        "1,4-벤조퀴논 + 엔아민",
+        "Michael → N이 C=O 공격 → 탈수",
+        "5-하이드록시인돌"
+      ],
+      [
+        "Fukuyama",
+        "알켄일 싸이오아닐라이드 / 아이소사이아나이드",
+        "Bu₃Sn• → 5-exo 라디칼 고리화",
+        "2,3-이치환 / 2-스태닐 인돌"
+      ],
+      [
+        "Simmons–Smith",
+        "알켄 + CH₂I₂/Zn",
+        "카베노이드 나비형 TS (협동적)",
+        "사이클로프로페인 (입체특이적)"
+      ],
+      [
+        "Mitsunobu",
+        "ROH + H–Nuc + DEAD/PPh₃",
+        "betaine → 알콕시포스포늄 → SN2",
+        "R–Nuc (입체 반전)"
+      ],
+      [
+        "Nazarov",
+        "다이바이닐 케톤 + 산",
+        "펜타다이엔일 양이온 → 콘로타토리 4π 전자고리화",
+        "사이클로펜텐온"
+      ]
+    ]
+  }
+];
+// ---------- 한눈에 비교표 빈칸 선택해 넣기 ----------
+let CMP = {
+  tableId: 'olef',
+  mode: 'mix', // 'mix' | 'name' | 'all'
+  blanks: {},  // key "r:c" -> { r, c, ans, opts, picked, ok }
+  activeKey: null,
+  showAll: false,
+};
+
+function getCompareTable() {
+  return (typeof COMPARE_TABLES !== 'undefined' ? COMPARE_TABLES : []).find(t => t.id === CMP.tableId) || (COMPARE_TABLES && COMPARE_TABLES[0]);
+}
+
+function isBlankableVal(v) {
+  const s = String(v || '').trim();
+  return !!s && s !== '—' && s !== '-' && !s.startsWith('(슬라이드에 없음');
+}
+
+function colDistinctVals(tbl, c) {
+  const seen = new Set();
+  for (const row of tbl.rows) {
+    const v = String(row[c] || '').trim();
+    if (isBlankableVal(v)) seen.add(v);
+  }
+  return [...seen];
+}
+
+function buildCompareBlanks() {
+  const tbl = getCompareTable();
+  if (!tbl) return;
+  CMP.blanks = {};
+  CMP.activeKey = null;
+  CMP.showAll = false;
+
+  const distinctByCol = tbl.headers.map((_, c) => colDistinctVals(tbl, c));
+  const validCols = [];
+  for (let c = 0; c < tbl.headers.length; c++) {
+    if (distinctByCol[c].length >= 3) validCols.push(c);
+  }
+
+  for (let r = 0; r < tbl.rows.length; r++) {
+    let targetCols = [];
+    if (CMP.mode === 'name') {
+      if (distinctByCol[0].length >= 3 && isBlankableVal(tbl.rows[r][0])) targetCols = [0];
+    } else if (CMP.mode === 'all') {
+      targetCols = validCols.filter(c => c !== 0 && isBlankableVal(tbl.rows[r][c]));
+    } else {
+      const cand = validCols.filter(c => isBlankableVal(tbl.rows[r][c]));
+      const shuffled = cand.slice().sort(() => Math.random() - 0.5);
+      const take = Math.max(1, Math.min(2, Math.round(cand.length * 0.4)));
+      targetCols = shuffled.slice(0, take);
+    }
+
+    for (const c of targetCols) {
+      const ans = String(tbl.rows[r][c]).trim();
+      const pool = distinctByCol[c].filter(v => v !== ans).sort(() => Math.random() - 0.5);
+      const opts = [ans, ...pool.slice(0, 3)].sort(() => Math.random() - 0.5);
+      const key = `${r}:${c}`;
+      CMP.blanks[key] = { r, c, ans, opts, picked: null, ok: false };
+    }
+  }
+
+  const keys = Object.keys(CMP.blanks);
+  CMP.activeKey = keys.length ? keys[0] : null;
+  renderComparePanel();
+}
+
+function selectCompareBlank(key) {
+  if (!CMP.blanks[key] || CMP.showAll) return;
+  CMP.activeKey = key;
+  renderComparePanel();
+}
+
+function pickCompareOption(opt) {
+  const b = CMP.blanks[CMP.activeKey];
+  if (!b || b.ok || CMP.showAll) return;
+  b.picked = opt;
+  if (opt === b.ans) {
+    b.ok = true;
+    const keys = Object.keys(CMP.blanks);
+    const curIdx = keys.indexOf(CMP.activeKey);
+    let next = null;
+    for (let i = 1; i <= keys.length; i++) {
+      const k = keys[(curIdx + i) % keys.length];
+      if (!CMP.blanks[k].ok) { next = k; break; }
+    }
+    CMP.activeKey = next;
+  }
+  renderComparePanel();
+}
+
+function renderComparePanel() {
+  const panel = $('comparePanel');
+  if (!panel || typeof COMPARE_TABLES === 'undefined') return;
+  const tbl = getCompareTable();
+  if (!tbl) return;
+
+  const keys = Object.keys(CMP.blanks);
+  const doneN = keys.filter(k => CMP.blanks[k].ok).length;
+  const totN = keys.length;
+
+  let tabsHtml = COMPARE_TABLES.map(t =>
+    `<button type="button" class="pill${t.id === CMP.tableId ? ' active' : ''}" data-ctbl="${t.id}" aria-pressed="${t.id === CMP.tableId}">${escH(t.title)}</button>`
+  ).join('');
+
+  let modePills = [
+    ['mix', '핵심 빈칸 (~40%)'],
+    ['name', '반응 이름만'],
+    ['all', '내용 전체 빈칸'],
+  ].map(([m, lbl]) =>
+    `<button type="button" class="pill" data-cmode="${m}" aria-pressed="${CMP.mode === m}">${lbl}</button>`
+  ).join('');
+
+  let headHtml = tbl.headers.map(h => `<th>${escH(h)}</th>`).join('');
+  let rowsHtml = tbl.rows.map((row, r) => {
+    const tds = row.map((cell, c) => {
+      const key = `${r}:${c}`;
+      const b = CMP.blanks[key];
+      if (!b) return `<td>${escH(cell)}</td>`;
+      if (CMP.showAll || b.ok) {
+        return `<td><span class="cmp-filled${b.ok ? ' ok' : ' rev'}">${escH(b.ans)}</span></td>`;
+      }
+      const isAct = key === CMP.activeKey;
+      const isErr = isAct && b.picked && b.picked !== b.ans;
+      return `<td><button type="button" class="cmp-blank${isAct ? ' active' : ''}${isErr ? ' bad' : ''}" data-ckey="${key}">${isAct ? '선택 중…' : '? 빈칸'}</button></td>`;
+    }).join('');
+    return `<tr>${tds}</tr>`;
+  }).join('');
+
+  let pickerHtml = '';
+  const act = CMP.activeKey ? CMP.blanks[CMP.activeKey] : null;
+  if (CMP.showAll) {
+    pickerHtml = `<div class="cmp-picker"><p class="cmp-msg">전체 정답을 표시했습니다. <b>새 빈칸 뽑기</b>를 눌러 다시 풀어 보세요.</p></div>`;
+  } else if (totN > 0 && doneN === totN) {
+    pickerHtml = `<div class="cmp-picker"><p class="cmp-msg ok">🎉 ${escH(tbl.title)} 빈칸 ${totN}개를 모두 맞췄습니다!</p></div>`;
+  } else if (act) {
+    const rowLabel = tbl.rows[act.r][0] || '';
+    const colLabel = tbl.headers[act.c] || '';
+    const qLabel = act.c === 0
+      ? `${act.r + 1}행 · <b>${escH(colLabel)}</b>에 들어갈 반응은?`
+      : `<b>${escH(rowLabel)}</b>의 <b>${escH(colLabel)}</b> 빈칸 선택`;
+    const fb = act.picked && act.picked !== act.ans
+      ? `<span class="cmp-fb bad">오답입니다 — 다시 골라 보세요</span>`
+      : '';
+    pickerHtml = `
+      <div class="cmp-picker">
+        <div class="cmp-qhead"><span>${qLabel}</span>${fb}</div>
+        <div class="cmp-opts">
+          ${act.opts.map(o => `<button type="button" class="cmp-opt${act.picked === o ? ' bad' : ''}" data-copt="${escH(o)}">${escH(o)}</button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  panel.innerHTML = `
+    <div class="drill-controls">
+      <div class="drill-row">
+        <span class="drill-label">비교표 선택</span>
+        <div class="pill-group cmp-tabs" id="cmpTablePills">${tabsHtml}</div>
+      </div>
+      <div class="drill-row">
+        <span class="drill-label">출제 방식</span>
+        <div class="pill-group" id="cmpModePills">${modePills}</div>
+        <div class="drill-stats" id="cmpStats"><span>진행 <b>${doneN}/${totN}</b></span></div>
+        <button type="button" class="pill sm" id="cmpNewBtn">새 빈칸 뽑기</button>
+        <button type="button" class="pill sm" id="cmpRevealBtn">정답 보기</button>
+      </div>
+    </div>
+    ${pickerHtml}
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead><tr>${headHtml}</tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+
+  panel.querySelectorAll('[data-ctbl]').forEach(btn => btn.addEventListener('click', () => {
+    CMP.tableId = btn.dataset.ctbl;
+    buildCompareBlanks();
+  }));
+  panel.querySelectorAll('[data-cmode]').forEach(btn => btn.addEventListener('click', () => {
+    CMP.mode = btn.dataset.cmode;
+    buildCompareBlanks();
+  }));
+  panel.querySelectorAll('[data-ckey]').forEach(btn => btn.addEventListener('click', () => {
+    selectCompareBlank(btn.dataset.ckey);
+  }));
+  panel.querySelectorAll('[data-copt]').forEach(btn => btn.addEventListener('click', () => {
+    pickCompareOption(btn.dataset.copt);
+  }));
+  const newBtn = $('cmpNewBtn');
+  if (newBtn) newBtn.addEventListener('click', buildCompareBlanks);
+  const revBtn = $('cmpRevealBtn');
+  if (revBtn) revBtn.addEventListener('click', () => { CMP.showAll = true; CMP.activeKey = null; renderComparePanel(); });
+}
+
+function escH(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 // ---------- 반응형 UI, 진도/북마크 영속화, 줌, 드로어, 단축키 ----------
 const PROG_KEY = 'arrowlab.progress';
 const STAR_KEY = 'arrowlab.bookmarks';
@@ -5763,6 +6743,7 @@ function setAppMode(mode) {
   closeDrawer();
   appMode = mode;
   document.body.classList.toggle('drilling', mode === 'drill');
+  document.body.classList.toggle('comparing', mode === 'compare');
   document.querySelectorAll('.mode-btn').forEach(b => {
     b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
   });
@@ -5770,6 +6751,9 @@ function setAppMode(mode) {
   if (mode === 'drill') {
     if (!DRILL.cur) nextDrillQuestion();
     else renderDrillScheme(DRILL.type !== 'name' && !DRILL.done);
+  } else if (mode === 'compare') {
+    if (!Object.keys(CMP.blanks).length) buildCompareBlanks();
+    else renderComparePanel();
   } else if (mode === 'test') {
     if (REACTIONS[ri].sec !== 'print') {
       ri = REACTIONS.findIndex(r => r.sec === 'print');
