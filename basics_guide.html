@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>유기화학 기초 메커니즘 · 네임드리액션 · 디펜스 용어 가이드</title>
+<style>
+:root {
+  --bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;
+  --accent:#0284c7;--accent-bg:rgba(2,132,199,.08);--ok:#16a34a;--ok-bg:rgba(22,163,74,.08);
+  --warn:#d97706;--warn-bg:rgba(217,119,6,.08);--bad:#dc2626;--bad-bg:rgba(220,38,38,.08);
+}
+[data-theme="dark"] {
+  --bg:#0b1120;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--line:#1e293b;
+  --accent:#38bdf8;--accent-bg:rgba(56,189,248,.12);--ok:#4ade80;--ok-bg:rgba(74,222,128,.12);
+  --warn:#fbbf24;--warn-bg:rgba(251,191,36,.12);--bad:#f87171;--bad-bg:rgba(248,113,113,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:1020px;margin:0 auto;padding:24px 16px 72px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.35rem;line-height:1.35}
+.sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font:inherit;font-size:.88rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h2{margin:0 0 10px;font-size:1.12rem}
+.card h3{margin:14px 0 6px;font-size:.98rem}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--accent-bg);color:var(--accent);margin-right:6px}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.88rem;font-weight:600}
+.tab[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel{display:none}
+.panel.active{display:block}
+.callout{padding:12px 14px;border-radius:10px;border-left:4px solid var(--accent);background:var(--accent-bg);margin:12px 0;font-size:.92rem}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.callout.ok{border-left-color:var(--ok);background:var(--ok-bg)}
+ul,ol{margin:8px 0;padding-left:20px}
+li{margin:5px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px;min-width:640px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700;background:var(--bg)}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--bg)}
+summary{cursor:pointer;font-weight:700;font-size:.94rem}
+details p{margin:8px 0 2px;font-size:.9rem;color:var(--ink)}
+.search-box{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.92rem;margin-bottom:12px}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.term-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.term-en{font-weight:800;color:var(--accent);font-size:.95rem}
+.term-ko{font-weight:700;font-size:.9rem;margin:2px 0 6px}
+.term-desc{font-size:.85rem;color:var(--muted);margin:0}
+.quote-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);margin:10px 0;font-family:ui-sans-serif,-apple-system,sans-serif}
+.quote-box .label{font-size:.78rem;font-weight:700;color:var(--accent);margin-bottom:4px}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg);cursor:pointer}
+.check-item input{margin-top:4px;transform:scale(1.15)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>📘 기초 메커니즘 · 네임드리액션 · 디펜스 용어 가이드</h1>
+      <p class="sub">데일리 화살표 루틴용 이론 레퍼런스 (Sₙ2 · Sₙ1 · E2 · E1 · E1cb + 필수 네임드리액션)</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn primary" href="index.html">✏️ 화살표 연습 앱으로</a>
+      <button type="button" class="btn" id="themeBtn">🌙 다크 모드</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" aria-selected="true" data-tab="basics">1. 화살표 철칙 &amp; Sₙ/E 판별</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="named">2. 필수 네임드리액션 &amp; Q&amp;A</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="glossary">3. 디펜스 화학 용어 (영한)</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="routine">4. 데일리 루틴 체크</button>
+  </div>
+
+  <!-- TAB 1: BASICS -->
+  <section class="panel active" id="tab-basics">
+    <div class="card">
+      <h2>전자 이동 화살표 (Curved Arrow) 5대 철칙</h2>
+      <ol>
+        <li><b>Tail(꼬리) → Head(머리):</b> 항상 전자가 풍부한 곳(비공유 전자쌍, π 결합, σ 결합)에서 전자가 부족한 곳(친전자체, σ*/π*, 빈 p 오비탈)으로 그립니다. <b>절대 양전하(+)에서 화살표가 시작되지 않습니다.</b></li>
+        <li><b>옥텟 규칙(Octet Rule) 준수:</b> 2주기 원소(C, N, O, F)는 원자가 전자 8개를 넘을 수 없으므로, 새 결합이 생기면 동시에 기존 π 결합이나 이탈기가 떨어져야 합니다.</li>
+        <li><b>형식전하 보존 (Charge Balance):</b> 반응 전후 전체 알짜 전하의 합은 항상 동일해야 합니다.</li>
+        <li><b>양성자 이동 생략 금지:</b> 산성/염기성 조건에서 좋은 이탈기(–OH₂⁺ 등)를 만들거나 중성화하는 단계는 구분해서 이해합니다.</li>
+        <li><b>화살촉 구분:</b> 양쪽 화살촉(→)은 2전자 이동, 한쪽 화살촉(Fishhook, ⇀)은 1전자(라디칼) 이동입니다.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Sₙ2 · Sₙ1 · E2 · E1 · E1cb 한눈에 비교</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>메커니즘</th>
+              <th>속도식 (Rate)</th>
+              <th>단계 &amp; 중간체</th>
+              <th>핵심 화살표</th>
+              <th>입체화학 &amp; 선택성</th>
+              <th>유리한 조건</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge">Sₙ2</span></td>
+              <td class="mono">k[Sub][Nu]</td>
+              <td>단일 단계 (Concerted)<br>중간체 없음</td>
+              <td>Nu⁻ → C(σ*),<br>C–LG → LG</td>
+              <td><b>Backside attack</b><br>→ <b>Inversion (Walden)</b></td>
+              <td>CH₃ &gt; 1° &gt; 2°, 강한 친핵체,<br><b>Polar aprotic</b> (DMSO, DMF, Acetone)</td>
+            </tr>
+            <tr>
+              <td><span class="badge ok">Sₙ1</span></td>
+              <td class="mono">k[Sub]</td>
+              <td>다단계 (Stepwise)<br><b>Carbocation (sp²)</b></td>
+              <td>① C–LG → LG (RDS)<br>② Nu → C⁺</td>
+              <td><b>Racemization</b><br>(1,2-H/alkyl 자리옮김 주의)</td>
+              <td>3° &gt; 2°, Benzylic/Allylic,<br>약친핵체, <b>Polar protic</b> (H₂O, ROH)</td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">E2</span></td>
+              <td class="mono">k[Sub][Base]</td>
+              <td>단일 단계 (Concerted)<br>중간체 없음</td>
+              <td>Base → β-H,<br>C–H → C=C, C–LG → LG</td>
+              <td><b>Anti-periplanar (180°)</b> 필수<br>(고리: trans-diaxial)</td>
+              <td>작은 강염기 → <b>Zaitsev</b><br>큰 염기(KOtBu, LDA) → <b>Hofmann</b></td>
+            </tr>
+            <tr>
+              <td><span class="badge warn">E1</span></td>
+              <td class="mono">k[Sub]</td>
+              <td>다단계 (Stepwise)<br><b>Carbocation</b></td>
+              <td>① C–LG → LG (RDS)<br>② Base → β-H, C–H → C=C</td>
+              <td>기하 제한 없음<br>주로 <b>Zaitsev</b> 알켄</td>
+              <td>3°, 약염기, <b>가열(Δ)</b><br>(엔트로피 ΔS &gt; 0 유리)</td>
+            </tr>
+            <tr>
+              <td><span class="badge bad">E1cb</span></td>
+              <td class="mono">k[Sub][Base]</td>
+              <td>다단계 (Stepwise)<br><b>Carbanion / Enolate</b></td>
+              <td>① Base → α-H (Enolate)<br>② π 복원 → LG 이탈 (RDS)</td>
+              <td>주로 <b>(E)-공액 알켄</b><br>(Aldol 탈수 단계)</td>
+              <td>인접 EWG(C=O 등) 존재 +<br><b>나쁜 이탈기(–OH, –OR)</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout ok">
+        <b>에폭사이드(Epoxide) 고리 열림 요약:</b> <b>염기성</b> 조건에서는 입체장애가 적은 <b>덜 치환된 탄소</b>로 Sₙ2 공격하고, <b>산성</b> 조건에서는 양성자화 후 부분 양전하(δ⁺)가 큰 <b>더 치환된 탄소</b>로 Sₙ1-like 공격이 일어납니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: NAMED REACTIONS -->
+  <section class="panel" id="tab-named">
+    <div class="card">
+      <h2>자주 쓰이는 네임드리액션 &amp; 디펜스 핵심 Q&amp;A</h2>
+      <p>각 항목을 눌러 디펜스에서 자주 나오는 "왜?" 질문과 모범 답변을 확인하세요.</p>
+
+      <details open>
+        <summary>1. Aldol Reaction &amp; Condensation (Enolate + 카보닐 + E1cb 탈수)</summary>
+        <p><b>메커니즘:</b> α-수소 탈양성자화 → Enolate가 다른 카보닐 공격(C–C 형성) → 양성자화(β-하이드록시 케톤) → 가열 시 <b>E1cb</b> 탈수(α,β-불포화 케톤).</p>
+        <p><b>디펜스 Q&amp;A:</b> <i>Q. 왜 LDA(-78 °C, THF)와 NaOEt(상온)의 위치선택성이 다른가요?</i><br>→ LDA 조건은 비가역적이며 입체장애가 적은 α-H를 빠르게 제거해 <b>Kinetic enolate</b>를 만들고, NaOEt 조건은 가역적 평형을 통해 더 치환되고 안정한 <b>Thermodynamic enolate</b>를 만듭니다.</p>
+      </details>
+
+      <details>
+        <summary>2. Claisen Condensation (Ester Enolate + Ester → β-Keto Ester)</summary>
+        <p><b>메커니즘:</b> Alkoxide가 α-H 제거 → 다른 Ester 공격(Tetrahedral intermediate) → –OR 이탈 → 생성된 β-keto ester의 α-수소 탈양성자화 → Acid workup.</p>
+        <p><b>디펜스 Q&amp;A:</b> <i>Q. 왜 염기를 촉매량이 아니라 당량(1 equiv 이상)으로 넣어야 하나요?</i><br>→ –OR 이탈 단계까지는 평형이 불리하지만, 생성물인 β-keto ester(pKₐ ≈ 11)가 알콕사이드에 의해 <b>비가역적으로 탈양성자화</b>되면서 반응 전체의 <b>열역학적 구동력(Thermodynamic driving force)</b>을 제공하기 때문입니다.</p>
+      </details>
+
+      <details>
+        <summary>3. Michael Addition (1,4-Conjugate) &amp; Robinson Annulation</summary>
+        <p><b>메커니즘:</b> Soft 친핵체(Enolate, Cuprate 등)가 α,β-불포화 카보닐의 β-탄소(LUMO)를 공격해 1,4-부가체를 만듭니다. Robinson은 이어서 분자 내 Aldol 축합으로 6원 고리를 만듭니다.</p>
+        <p><b>디펜스 Q&amp;A:</b> <i>Q. 1,2-첨가와 1,4-첨가는 무엇이 결정하나요?</i><br>→ <b>HSAB(Hard-Soft Acid-Base)</b> 이론입니다. RLi 같은 Hard 친핵체는 전하 밀도가 높은 카보닐 탄소(1,2)를, Cuprate나 안정화된 Enolate 같은 Soft 친핵체는 LUMO 계수가 큰 β-탄소(1,4)를 공격합니다.</p>
+      </details>
+
+      <details>
+        <summary>4. Wittig Reaction &amp; HWE (Oxaphosphetane 경유 올레핀화)</summary>
+        <p><b>메커니즘:</b> Phosphorus ylide가 카보닐 공격 → 4원 고리 <b>Oxaphosphetane</b> 형성 → [2+2] cycloreversion → 알켄 + Ph₃P=O.</p>
+        <p><b>디펜스 Q&amp;A:</b> <i>Q. 구동력과 E/Z 선택성은?</i><br>→ 매우 강한 <b>P=O 결합</b> 형성이 구동력입니다. Unstabilized ylide는 <b>(Z)-알켄</b>, EWG가 붙은 Stabilized ylide(또는 HWE)는 <b>(E)-알켄</b>을 주로 줍니다.</p>
+      </details>
+
+      <details>
+        <summary>5. Diels–Alder Reaction ([4+2] Concerted Cycloaddition)</summary>
+        <p><b>메커니즘:</b> <i>s-cis</i> 형태의 Diene(4π)과 Dienophile(2π)이 단일 단계 협동 고리화로 6원 고리를 형성합니다.</p>
+        <p><b>디펜스 Q&amp;A:</b> <i>Q. 왜 Endo 생성물이 주생성물인가요?</i><br>→ Dienophile의 전자끄는기(EWG) π 오비탈과 Diene 내부 탄소 p 오비탈 사이의 <b>2차 궤도 상호작용(Secondary orbital interaction)</b>이 Endo 전이상태를 안정화해 속도론적으로 유리하기 때문입니다.</p>
+      </details>
+
+      <details>
+        <summary>6. Mitsunobu Reaction (PPh₃, DEAD, Nu–H → Sₙ2 입체 반전)</summary>
+        <p><b>메커니즘:</b> PPh₃ + DEAD 부가체가 알코올 –OH를 옥시포스포늄 이온(좋은 이탈기)으로 활성화 → Nu⁻가 <b>Sₙ2 뒷면 공격</b> + O=PPh₃.</p>
+        <p><b>디펜스 Q&amp;A:</b> <i>Q. 입체화학 결과와 Nu–H의 조건은?</i><br>→ 카이랄 2° 알코올에서 <b>완벽한 입체 반전(Inversion)</b>이 일어납니다. 친핵체(Nu–H)는 pKₐ가 대략 11 이하로 충분히 산성이어야 탈양성자화가 원활합니다.</p>
+      </details>
+
+      <details>
+        <summary>7. Baeyer–Villiger Oxidation (mCPBA → Criegee 중간체 → 1,2-이동)</summary>
+        <p><b>메커니즘:</b> Peracid가 케톤 공격(Criegee intermediate) → O–O 약한 결합 절단과 동시에 치환기 1,2-이동 → Ester/Lactone.</p>
+        <p><b>디펜스 Q&amp;A:</b> <i>Q. 이동 능력 순서와 입체화학은?</i><br>→ <b>Migratory aptitude:</b> H &gt; 3° &gt; cyclohexyl ≈ 2° ≈ Ph &gt; 1° &gt; Me. 부분 양전하를 잘 안정화하는 기가 이동하며, 이동하는 탄소의 <b>입체배열은 100% 유지(Retention)</b>됩니다.</p>
+      </details>
+
+      <details>
+        <summary>8. Pd-Catalyzed Cross-Coupling (Suzuki, Heck, Sonogashira, Buchwald–Hartwig)</summary>
+        <p><b>촉매 사이클 3단계:</b> ① <b>Oxidative Addition</b> (Pd(0) → Pd(II), Ar–X 삽입) → ② <b>Transmetalation</b> (Suzuki: B, Stille: Sn) 또는 <b>Migratory Insertion</b> (Heck) → ③ <b>Reductive Elimination</b> (Pd(II) → Pd(0), 새 결합 형성 및 촉매 재생).</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- TAB 3: GLOSSARY -->
+  <section class="panel" id="tab-glossary">
+    <div class="card">
+      <h2>디펜스 대비 필수 화학 용어 (English–Korean)</h2>
+      <input type="search" class="search-box" id="termSearch" placeholder="영문/한글 용어 검색 (예: inversion, anti, kinetic, hyperconjugation)...">
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>1분 영문 디펜스 문장 템플릿</h2>
+      <div class="quote-box">
+        <div class="label">Sₙ2 입체 반전 설명</div>
+        "This reaction proceeds via a <b>concerted Sₙ2 mechanism</b>. The nucleophile attacks the σ* antibonding orbital from the backside, resulting in <b>inversion of configuration</b>."
+      </div>
+      <div class="quote-box">
+        <div class="label">E2 Anti-periplanar 설명</div>
+        "Because E2 elimination requires an <b>anti-periplanar (trans-diaxial)</b> geometry between the β-hydrogen and the leaving group, only this conformer undergoes elimination to give the <b>stereospecific</b> alkene."
+      </div>
+      <div class="quote-box">
+        <div class="label">Sₙ1 자리옮김 설명</div>
+        "Loss of the leaving group is the <b>rate-determining step</b>, generating a secondary carbocation, which undergoes a <b>1,2-hydride shift</b> to form a more stable tertiary carbocation via <b>hyperconjugation</b>."
+      </div>
+      <div class="quote-box">
+        <div class="label">선택성(Hofmann vs Zaitsev) 설명</div>
+        "Due to the <b>steric bulk</b> of KOtBu, deprotonation occurs preferentially at the less hindered β-carbon, yielding the <b>Hofmann product</b> under <b>kinetic control</b>."
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ROUTINE -->
+  <section class="panel" id="tab-routine">
+    <div class="card">
+      <h2>오늘의 데일리 루틴 체크리스트 (하루 20분)</h2>
+      <p>체크 상태는 브라우저에 자동 저장됩니다. 매일 아래 4단계를 순서대로 진행해 보세요.</p>
+      <label class="check-item"><input type="checkbox" data-chk="c1"><div><b>1. 기초 메커니즘 2문제 풀기 (5분):</b> <a href="index.html">전자 화살표 연습 앱</a>에서 <code>기초</code> 카테고리의 Sₙ2, Sₙ1, E2, E1, E1cb 중 2개 풀기</div></label>
+      <label class="check-item"><input type="checkbox" data-chk="c2"><div><b>2. 네임드리액션 1~2문제 풀기 (10분):</b> 축합(Aldol/Claisen), 산화(Swern/Baeyer–Villiger), 교차결합(Suzuki/Heck) 중 1~2개 화살표 그리기</div></label>
+      <label class="check-item"><input type="checkbox" data-chk="c3"><div><b>3. 빈칸/이름 맞추기 모드 복습 (3분):</b> 앱 상단 <code>이름·촉매 빈칸</code> 또는 <code>이름 맞추기</code> 켜고 키워드 확인</div></label>
+      <label class="check-item"><input type="checkbox" data-chk="c4"><div><b>4. 1분 영문 디펜스 말하기 (2분):</b> 오늘 푼 반응 중 하나를 골라 <code>디펜스 화학 용어</code> 3개 이상을 넣어 소리 내어 설명하기</div></label>
+      <button type="button" class="btn" id="resetChk" style="margin-top:10px">오늘 체크 초기화</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const THEME_KEY = 'arrowlab.theme';
+const CHK_KEY = 'arrowlab.basics_routine';
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = t === 'dark' ? '☀️ 라이트 모드' : '🌙 다크 모드';
+}
+applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.setAttribute('aria-selected', 'true');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+const TERMS = [
+  ['Concerted vs. Stepwise', '단일 단계 vs. 다단계', '중간체 없이 한 번에 진행되는지(Sₙ2, E2, Diels–Alder), 탄소양이온·엔올레이트 같은 중간체를 거치는지(Sₙ1, E1, E1cb) 구분'],
+  ['Rate-Determining Step (RDS)', '속도 결정 단계', '반응 경로 중 활성화 에너지 장벽(ΔG‡)이 가장 높아 전체 반응 속도를 결정하는 단계'],
+  ['Backside Attack & Walden Inversion', '뒷면 공격 & 입체 반전', '친핵체가 이탈기의 180° 반대쪽 σ* 오비탈을 공격해 카이랄 중심이 우산 뒤집히듯 반전되는 현상'],
+  ['Anti-periplanar (Trans-diaxial)', '반평면 배치 (이중축 방향)', 'E2 제거에서 β-H와 이탈기가 180° 이면각을 이루어 C–H σ 전자가 C–LG σ* 오비탈로 이동할 수 있는 필수 기하 조건'],
+  ['Kinetic vs. Thermodynamic Control', '속도론적 지배 vs. 열역학적 지배', '활성화 에너지가 낮아 빨리 생기는 생성물(Kinetic)과 에너지가 가장 낮아 안정한 생성물(Thermodynamic)의 경쟁'],
+  ['Hammond’s Postulate', '해먼드 가설', '전이상태(TS)의 구조는 에너지가 더 가까운 종(반응물 또는 중간체/생성물)의 구조와 닮아 있다'],
+  ['Curtin–Hammett Principle', '커틴-해먼드 원리', '빠르게 상호전환되는 두 이형태체의 생성물 비율은 이형태체 자체의 비율이 아니라 각 전이상태의 에너지 차이(ΔΔG‡)로 결정된다'],
+  ['Chemoselectivity', '화학선택성', '한 분자 내 서로 다른 작용기 중 특정 작용기만 선택적으로 반응시키는 성질'],
+  ['Regioselectivity', '위치선택성', '여러 가능한 결합 위치 중 특정 위치가 우세한 현상 (Markovnikov, Zaitsev vs Hofmann)'],
+  ['Stereospecific vs. Stereoselective', '입체특이성 vs. 입체선택성', '출발물질의 입체화학이 생성물 입체화학을 100% 결정하면 Stereospecific(Sₙ2, E2, Diels–Alder), 한 이성질체가 우세하면 Stereoselective'],
+  ['Hyperconjugation', '초공액', '인접한 C–H/C–C σ 결합 전자가 빈 p 오비탈(탄소양이온)이나 π* 오비탈로 비편재화되어 안정화되는 효과'],
+  ['HOMO–LUMO Interaction', '최고점유–최저비점유 오비탈 상호작용', '친핵체/Diene의 HOMO 전자가 친전자체/Dienophile의 LUMO(σ*, π*)로 흘러 들어가며 결합이 형성되는 원리'],
+  ['Migratory Aptitude', '이동 능력 (전위 경향성)', 'Baeyer–Villiger 등에서 부분 양전하를 잘 안정화하는 기가 우선 1,2-이동하는 순서 (H > 3° > 2° ≈ Ph > 1° > Me)'],
+  ['HSAB Theory', 'Hard–Soft 산·염기 이론', '전하 밀도가 높은 Hard 친핵체는 카보닐(1,2)을, 편극성이 큰 Soft 친핵체는 공액 β-탄소(1,4)를 선호하는 원리']
+];
+
+const grid = document.getElementById('glossaryGrid');
+function renderTerms(q = '') {
+  const s = q.trim().toLowerCase();
+  const filtered = TERMS.filter(([en, ko, desc]) =>
+    !s || en.toLowerCase().includes(s) || ko.toLowerCase().includes(s) || desc.toLowerCase().includes(s)
+  );
+  grid.innerHTML = filtered.map(([en, ko, desc]) => `
+    <div class="term-card">
+      <div class="term-en">${en}</div>
+      <div class="term-ko">${ko}</div>
+      <p class="term-desc">${desc}</p>
+    </div>
+  `).join('') || '<p style="color:var(--muted)">검색 결과가 없습니다.</p>';
+}
+renderTerms();
+document.getElementById('termSearch').addEventListener('input', e => renderTerms(e.target.value));
+
+let chkState = {};
+try { chkState = JSON.parse(localStorage.getItem(CHK_KEY) || '{}'); } catch (_) {}
+document.querySelectorAll('[data-chk]').forEach(el => {
+  el.checked = !!chkState[el.dataset.chk];
+  el.addEventListener('change', () => {
+    chkState[el.dataset.chk] = el.checked;
+    localStorage.setItem(CHK_KEY, JSON.stringify(chkState));
+  });
+});
+document.getElementById('resetChk').addEventListener('click', () => {
+  chkState = {};
+  localStorage.removeItem(CHK_KEY);
+  document.querySelectorAll('[data-chk]').forEach(el => el.checked = false);
+});
+</script>
+</body>
+</html>
