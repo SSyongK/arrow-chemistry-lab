@@ -485,12 +485,14 @@ document.getElementById('btn2d').addEventListener('click', () => {
   is3D = false; targetDim = 0.0;
   document.getElementById('btn2d').setAttribute('aria-pressed', 'true');
   document.getElementById('btn3d').setAttribute('aria-pressed', 'false');
+  document.getElementById('hudHint').textContent = '2D 평면 모드 · 클릭: 원자/결합 선택 → 화살표 그리기 · 스크롤: 줌';
   const v = MECHS[curIdx].view2d; targetRX = v.rx; targetRY = v.ry; camAnim = true;
 });
 document.getElementById('btn3d').addEventListener('click', () => {
   is3D = true; targetDim = 1.0;
   document.getElementById('btn2d').setAttribute('aria-pressed', 'false');
   document.getElementById('btn3d').setAttribute('aria-pressed', 'true');
+  document.getElementById('hudHint').textContent = '클릭: 원자/결합 선택 → 화살표 그리기 · 빈 공간 드래그: 3D 회전';
   const v = MECHS[curIdx].view3d; targetRX = v.rx; targetRY = v.ry; camAnim = true;
 });
 
@@ -549,10 +551,10 @@ cv.addEventListener('pointermove', e => {
   const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
   if (!drag){
     hoverTarget = tVal < 0.05 ? findHit(cx, cy) : null;
-    cv.style.cursor = hoverTarget ? 'pointer' : 'grab';
+    cv.style.cursor = hoverTarget ? 'pointer' : (is3D ? 'grab' : 'default');
     return;
   }
-  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5){
+  if (is3D && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5){
     drag.moved = true; camAnim = false;
     rotY = drag.ry + (e.clientX - drag.x) * 0.01;
     rotX = Math.max(-1.4, Math.min(1.4, drag.rx + (e.clientY - drag.y) * 0.01));
