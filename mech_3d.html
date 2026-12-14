@@ -142,30 +142,30 @@ const totalSteps = REACTIONS_3D.reduce((s, r) => s + r.steps.length, 0);
 document.getElementById('totalStat').textContent = `기초 + 네임드·심화 총 ${REACTIONS_3D.length}개 반응 · ${totalSteps}단계 (IUPAC 2D ↔ RDKit 3D)`;
 
 const ATOM_STYLE = {
-  C: {r: 13, col: '#475569', hi: '#94a3b8'},
+  C: {r: 12, col: '#64748b', hi: '#e2e8f0'},
   H: {r: 9, col: '#cbd5e1', hi: '#ffffff', text: '#0f172a'},
-  O: {r: 15, col: '#dc2626', hi: '#fca5a5'},
-  N: {r: 15, col: '#2563eb', hi: '#93c5fd'},
-  P: {r: 18, col: '#d97706', hi: '#fde68a'},
-  S: {r: 17, col: '#eab308', hi: '#fef08a', text: '#0f172a'},
-  Br: {r: 20, col: '#991b1b', hi: '#f87171'},
-  Cl: {r: 18, col: '#16a34a', hi: '#86efac'},
-  I: {r: 21, col: '#7e22ce', hi: '#d8b4fe'},
-  F: {r: 14, col: '#22c55e', hi: '#bbf7d0'},
-  B: {r: 15, col: '#f97316', hi: '#fed7aa'},
-  Pd: {r: 21, col: '#0284c7', hi: '#7dd3fc'}
+  O: {r: 15, col: '#ef4444', hi: '#fecaca'},
+  N: {r: 15, col: '#3b82f6', hi: '#bfdbfe'},
+  P: {r: 17, col: '#f97316', hi: '#fed7aa'},
+  S: {r: 16, col: '#eab308', hi: '#fef08a', text: '#0f172a'},
+  Br: {r: 19, col: '#dc2626', hi: '#fca5a5'},
+  I: {r: 20, col: '#dc2626', hi: '#fca5a5'},
+  Cl: {r: 17, col: '#10b981', hi: '#a7f3d0'},
+  F: {r: 14, col: '#10b981', hi: '#a7f3d0'},
+  B: {r: 15, col: '#0ea5e9', hi: '#bae6fd'},
+  Pd: {r: 19, col: '#0ea5e9', hi: '#bae6fd'}
 };
 function styleFor(el){
   const b = el.replace(/[₀-₉0-9⁺⁻+-•]/g, '');
   if (ATOM_STYLE[b]) return ATOM_STYLE[b];
-  if (b.startsWith('O') || b.startsWith('HO') || b.startsWith('MeO') || b.startsWith('EtO') || b.startsWith('BzO')) return ATOM_STYLE.O;
-  if (b.startsWith('N')) return ATOM_STYLE.N;
-  if (b.includes('P')) return ATOM_STYLE.P;
-  if (b.startsWith('S')) return ATOM_STYLE.S;
-  if (b.startsWith('Br')) return ATOM_STYLE.Br;
-  if (b.startsWith('Cl')) return ATOM_STYLE.Cl;
-  if (b.startsWith('Pd')) return ATOM_STYLE.Pd;
-  return {r: b.length > 1 ? 18 : 13, col: '#334155', hi: '#94a3b8'};
+  if (/^(OH|HO|O|MeO|EtO|RO|AcO|BzO|CO)/.test(b) || b.includes('O')) return ATOM_STYLE.O;
+  if (/P/.test(b)) return ATOM_STYLE.P;
+  if (/N/.test(b)) return ATOM_STYLE.N;
+  if (/^(S|HS|RS|Ts|Ms)/.test(b)) return ATOM_STYLE.S;
+  if (/^(Br|I)/.test(b)) return ATOM_STYLE.Br;
+  if (/^(Cl|F)/.test(b)) return ATOM_STYLE.Cl;
+  if (/^(Pd|B|Sn|Si|Li|Mg|Cu|Zn|Os|Ru|Cr|Ti)/.test(b)) return ATOM_STYLE.Pd;
+  return {r: b.length > 1 ? 17 : 12, col: '#64748b', hi: '#e2e8f0'};
 }
 
 let catFilter = 'all', searchQ = '';
