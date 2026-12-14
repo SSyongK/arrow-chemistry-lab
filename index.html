@@ -586,6 +586,32 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
 #p3dBody{display:flex;flex-direction:column;flex:1;justify-content:space-between}
 #p3dBody[hidden]{display:none}
 
+
+/* DeltaPlus signature reaction style */
+#canvasBox,.prod .canvas{background:radial-gradient(circle at 50% 45%,#131c31 0%,#090d16 80%) !important;border:1px solid #1e293b;border-radius:12px}
+#canvasBox .lbl,.prod .canvas .lbl{font-weight:700;fill:#f8fafc;stroke:#0b1120;stroke-width:5px}
+#canvasBox .lbl.o,.prod .canvas .lbl.o{fill:#f87171}
+#canvasBox .lbl.n,.prod .canvas .lbl.n{fill:#60a5fa}
+#canvasBox .lbl.p,.prod .canvas .lbl.p{fill:#fb923c}
+#canvasBox .lbl.s,.prod .canvas .lbl.s{fill:#fbbf24}
+#canvasBox .lbl.x,.prod .canvas .lbl.x{fill:#34d399}
+#canvasBox .lbl.m,.prod .canvas .lbl.m{fill:#38bdf8}
+#canvasBox .bond,.prod .canvas .bond{stroke:#e2e8f0;stroke-width:2.1}
+#canvasBox .wedge,.prod .canvas .wedge{fill:#e2e8f0}
+#canvasBox .lp,.prod .canvas .lp{fill:#fb7185}
+#canvasBox .rad,.prod .canvas .rad{fill:#facc15}
+#canvasBox .chg.pos,.prod .canvas .chg.pos{fill:rgba(239,68,68,.24);stroke:#f87171;stroke-width:1.4}
+#canvasBox .chg.neg,.prod .canvas .chg.neg{fill:rgba(59,130,246,.24);stroke:#60a5fa;stroke-width:1.4}
+#canvasBox .chgt.pos,.prod .canvas .chgt.pos{stroke:#f87171;stroke-width:1.6}
+#canvasBox .chgt.neg,.prod .canvas .chgt.neg{stroke:#60a5fa;stroke-width:1.6}
+#canvasBox .arr{stroke:#facc15;stroke-width:2.5}
+#canvasBox .arr.bad{stroke:#f87171}
+#canvasBox .prev{stroke:#fde047}
+#canvasBox .hs:hover{fill:rgba(250,204,21,.22)}
+#canvasBox .hsb:hover{stroke:rgba(250,204,21,.35)}
+#canvasBox .hs.sel{fill:rgba(250,204,21,.32);stroke:#facc15}
+#canvasBox .hsb.sel{stroke:rgba(250,204,21,.45)}
+
 </style>
 </head>
 <body>
@@ -4594,7 +4620,7 @@ function molMarkup(A,Bd){
   // 라벨, 전하, 고립 전자쌍
   for(const id in A){
     const a=A[id];
-    if(a.l)h+=`<text class="lbl${/O/.test(a.l)?' o':''}" x="${a.x}" y="${a.y+6}" text-anchor="middle">${sub(a.l)}</text>`;
+    if(a.l){const elCls=/^(OH|HO|O|MeO|EtO|RO|AcO|BzO|CO₂|O₂|Br|I)/.test(a.l)||/O/.test(a.l)?' o':/P/.test(a.l)?' p':/^(N|NH|H₂N|NR)/.test(a.l)||/N/.test(a.l)?' n':/^(S|HS|RS|Ts|Ms)/.test(a.l)?' s':/^(Cl|F)/.test(a.l)?' x':/^(Pd|B|Sn|Si|Li|Mg|Cu|Zn|Os|Ru|Cr|Ti)/.test(a.l)?' m':'';h+=`<text class="lbl${elCls}" x="${a.x}" y="${a.y+6}" text-anchor="middle">${sub(a.l)}</text>`;}
     if(a.num!=null){const bx=a.x+(a.nox||0),by=a.y+(a.noy||0),bc=a.col||'#0284c7';h+=`<circle cx="${bx}" cy="${by}" r="9" fill="${bc}" stroke="var(--card)" stroke-width="1.5"/><text x="${bx}" y="${by+3.6}" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700" style="pointer-events:none">${a.num}</text>`;}
     if(a.q){let cx=a.x+labW(a.l)/2+7,cy=a.y-13;
       const adiff=(u,v)=>{let d=Math.abs(u-v)%360;return d>180?360-d:d};
@@ -4606,7 +4632,7 @@ function molMarkup(A,Bd){
         for(const g of [143,-37,-143,90,-90]){const m=Math.min(...obs.map(k=>adiff(k,g)),180);if(m>bd){bd=m;best=g}}
         const t=best*Math.PI/180,r=17+(labW(a.l||'')/2)*Math.abs(Math.cos(t));
         cx=a.x+Math.cos(t)*r;cy=a.y-Math.sin(t)*r;}
-      h+=`<circle class="chg" cx="${cx}" cy="${cy}" r="6.5"/><line class="chgt" x1="${cx-3.2}" y1="${cy}" x2="${cx+3.2}" y2="${cy}"/>`+(a.q>0?`<line class="chgt" x1="${cx}" y1="${cy-3.2}" x2="${cx}" y2="${cy+3.2}"/>`:'');}
+      const qCls=a.q>0?' pos':' neg';h+=`<circle class="chg${qCls}" cx="${cx}" cy="${cy}" r="6.5"/><line class="chgt${qCls}" x1="${cx-3.2}" y1="${cy}" x2="${cx+3.2}" y2="${cy}"/>`+(a.q>0?`<line class="chgt${qCls}" x1="${cx}" y1="${cy-3.2}" x2="${cx}" y2="${cy+3.2}"/>`:'');}
     if(a.rad){const t=(a.radA??90)*Math.PI/180,r=13+(labW(a.l||'')/2)*Math.abs(Math.cos(t));h+=`<circle class="rad" cx="${a.x+Math.cos(t)*r}" cy="${a.y-Math.sin(t)*r}" r="2.3"/>`}
     (a.lp||[]).forEach(deg=>{
       const t=deg*Math.PI/180,r=14+(labW(a.l||'')/2)*Math.abs(Math.cos(t))+ (a.l?0:0);
