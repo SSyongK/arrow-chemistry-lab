@@ -7404,14 +7404,16 @@ load();
   const cv = document.getElementById('cv3d');
   if (!cv || !window.MECH3D_DB) return;
   const ctx = cv.getContext('2d');
-  let cur = null, tVal = 0, playing = false, dir = 1, rotX = 0.28, rotY = -0.45, zoom = 48, collapsed = false;
+  let cur = null, tVal = 0, playing = false, dir = 1, rotX = 0.28, rotY = -0.45, zoom = 48, collapsed = false, solved3d = false;
   const STYLE = {
-    C:{r:12,col:'#475569',hi:'#94a3b8'},H:{r:8,col:'#cbd5e1',hi:'#fff',text:'#0f172a'},
-    O:{r:14,col:'#dc2626',hi:'#fca5a5'},N:{r:14,col:'#2563eb',hi:'#93c5fd'},
-    P:{r:16,col:'#d97706',hi:'#fde68a'},Br:{r:18,col:'#991b1b',hi:'#f87171'},
-    Cl:{r:16,col:'#16a34a',hi:'#86efac'},Pd:{r:18,col:'#0284c7',hi:'#7dd3fc'}
+    C:{r:11,col:'#64748b',hi:'#e2e8f0'},H:{r:8,col:'#cbd5e1',hi:'#ffffff',text:'#0f172a'},
+    O:{r:14,col:'#ef4444',hi:'#fecaca'},N:{r:14,col:'#3b82f6',hi:'#bfdbfe'},
+    P:{r:16,col:'#f97316',hi:'#fed7aa'},S:{r:15,col:'#eab308',hi:'#fef08a',text:'#0f172a'},
+    Br:{r:18,col:'#dc2626',hi:'#fca5a5'},I:{r:19,col:'#dc2626',hi:'#fca5a5'},
+    Cl:{r:16,col:'#10b981',hi:'#a7f3d0'},F:{r:13,col:'#10b981',hi:'#a7f3d0'},
+    Pd:{r:18,col:'#0ea5e9',hi:'#bae6fd'},B:{r:14,col:'#0ea5e9',hi:'#bae6fd'}
   };
-  const stFor = el => { const b = el.replace(/[₀-₉0-9⁺⁻+-•]/g,''); return STYLE[b] || (b.startsWith('O')||b.startsWith('HO')||b.startsWith('MeO')||b.startsWith('EtO')||b.startsWith('BzO')?STYLE.O:b.startsWith('N')?STYLE.N:{r:b.length>1?16:12,col:'#334155',hi:'#94a3b8'}); };
+  const stFor = el => { const b = el.replace(/[₀-₉0-9⁺⁻+-•]/g,''); return STYLE[b] || (/^(OH|HO|O|MeO|EtO|RO|AcO|BzO|CO)/.test(b)||b.includes('O')?STYLE.O:/P/.test(b)?STYLE.P:/N/.test(b)?STYLE.N:/^(S|HS|RS|Ts|Ms)/.test(b)?STYLE.S:/^(Cl|F)/.test(b)?STYLE.Cl:/^(Pd|B|Sn|Si|Li|Mg|Cu|Zn|Os|Ru|Cr|Ti)/.test(b)?STYLE.Pd:{r:b.length>1?16:11,col:'#64748b',hi:'#e2e8f0'}); };
   const lerp = (a,b,u) => a + (b - a) * u;
   function sample(m, t){
     const seg = t < 0.5 ? 0 : 1, u = t < 0.5 ? t*2 : (t-0.5)*2, eu = u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
@@ -7458,13 +7460,22 @@ load();
         const g=ctx.createRadialGradient(p.x-r*0.3,p.y-r*0.3,r*0.1,p.x,p.y,r);
         g.addColorStop(0,st.hi); g.addColorStop(1,st.col); ctx.fillStyle=g;
         ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+        const qS = el.includes('⁺')?'+':el.includes('⁻')?'−':'';
         if (el!=='C'){
           ctx.fillStyle=st.text||'#fff'; ctx.font=`700 ${Math.max(8,Math.round(r*0.65))}px sans-serif`;
           ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(el.replace(/[⁺⁻]/g,''),p.x,p.y+0.5);
         }
+        if (qS){
+          const bx=p.x+r*0.85, by=p.y-r*0.85;
+          ctx.fillStyle=qS==='+'?'rgba(239,68,68,.28)':'rgba(59,130,246,.28)';
+          ctx.strokeStyle=qS==='+'?'#f87171':'#60a5fa'; ctx.lineWidth=1.4;
+          ctx.beginPath(); ctx.arc(bx,by,6,0,Math.PI*2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle=qS==='+'?'#f87171':'#60a5fa'; ctx.font='800 9px sans-serif';
+          ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(qS,bx,by+0.5);
+        }
       }
     }
-    if (cur.reqArrows && tVal < 0.72){
+    if ((solved3d || tVal > 0.01) && cur.reqArrows && tVal < 0.72){
       const al = Math.min(1,(0.72-tVal)*2.5), gp = k => k.startsWith('a:')?pts2[+k.slice(2)]:{x:(pts2[cur.bonds[+k.slice(2)][0]].x+pts2[cur.bonds[+k.slice(2)][1]].x)/2,y:(pts2[cur.bonds[+k.slice(2)][0]].y+pts2[cur.bonds[+k.slice(2)][1]].y)/2};
       ctx.save(); ctx.globalAlpha=al; ctx.strokeStyle='#facc15'; ctx.fillStyle='#facc15'; ctx.lineWidth=2.2;
       const du=Math.min(1,Math.max(0,tVal/0.48));
@@ -7487,7 +7498,7 @@ load();
     cur = window.MECH3D_DB[key] || null;
     document.getElementById('panel3d').hidden = !cur;
     if (!cur) return;
-    tVal = 0; dir = 1; playing = !!autoPlay;
+    solved3d = !!autoPlay; tVal = 0; dir = 1; playing = !!autoPlay;
     document.getElementById('p3dPlay').textContent = playing ? '⏸ 일시정지' : '▶ 3D 재생';
   };
   let lastT = performance.now();
