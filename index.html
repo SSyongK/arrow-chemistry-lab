@@ -563,6 +563,16 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
 .cmp-filled.ok{color:var(--ok);font-weight:600}
 .cmp-filled.rev{color:var(--arrow);font-weight:500}
 
+
+/* Sub-tree under 네임드 · 심화 */
+.tabs.is-tree{display:flex;flex-direction:column;gap:6px;padding:6px 10px 8px;overflow:visible}
+.tree-branch{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.tree-head{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-align:left}
+.tree-head:hover{background:var(--accent-bg,rgba(2,132,199,.08))}
+.tree-head .tree-cnt{color:var(--muted);font-weight:600;font-size:.76rem}
+.tree-children{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px 8px;border-top:1px solid var(--line);background:var(--card)}
+.tree-branch.collapsed .tree-children{display:none}
+
 </style>
 </head>
 <body>
@@ -603,8 +613,8 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
         <button type="button" class="sb-close" id="sbClose" aria-label="목록 닫기">✕</button>
       </div>
       <div class="seg" id="sections">
-        <button type="button" class="segb" data-sec="print" aria-pressed="true"></button>
-        <button type="button" class="segb" data-sec="book" aria-pressed="false"></button>
+        <button type="button" class="segb" data-sec="basics" aria-pressed="false"></button>
+        <button type="button" class="segb" data-sec="named" aria-pressed="true"></button>
       </div>
       <div class="search-wrap">
         <input type="search" class="search-in" id="rxSearch" placeholder="반응 이름·시약 검색…" autocomplete="off">
@@ -4828,12 +4838,14 @@ $('quizBtn').addEventListener('click',()=>{
 // 책 예시는 네임드 반응 분류(NR.cat)별 탭으로 나눔. 탭 이름 앞의 '책 · '는 화면에서 뗌
 const BOOK_ORDER=['축합','교차 결합','산화','환원','알킬화','올레핀화','재배열'];
 for(const r of REACTIONS){
-  if(r.g==='책 예시'){const c=NR.cat[NR.ids[r.id]]||'기타';r.g='책 · '+(c==='커플링'?'교차 결합':c);r.sec='book'}
-  else r.sec='print';
+  if(r.g==='기초'){r.origSec='basics';r.sec='basics';r.theme='기초';}
+  else if(r.g==='책 예시'){const c=NR.cat[NR.ids[r.id]]||'기타';r.g='책 · '+(c==='커플링'?'교차 결합':c);r.origSec='book';r.sec='named';r.theme='책 예시';}
+  else {r.origSec='print';r.sec='named';r.theme=r.theme||'강의 프린트';}
 }
 const tabLabel=n=>n.replace(/^책 · /,'');
-const secOfG=n=>n.startsWith('책 · ')?'book':'print';
-const SEC_NAME={print:'강의 프린트',book:'책 예시'};
+const secOfG=n=>n==='기초'?'basics':'named';
+const SEC_NAME={basics:'기초',named:'네임드 · 심화'};
+const OPEN_THEMES=new Set(['강의 프린트','책 예시']);
 function buildSections(){
   const s=REACTIONS[ri].sec;
   $('sections').querySelectorAll('[data-sec]').forEach(b=>{
@@ -4851,7 +4863,7 @@ const TTYPE={arrow:'화살표',name:'반응 이름',cond:'반응 조건',cloze:'
 const TPART={why:'왜 일어나나',concept:'핵심 개념',watch:'주의할 점'};
 const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 function makeTest(){
-  const P=REACTIONS.map((r,i)=>i).filter(i=>REACTIONS[i].sec==='print'),qs=[];
+  const P=REACTIONS.map((r,i)=>i).filter(i=>REACTIONS[i].origSec==='print'),qs=[];
   shuf(P).slice(0,TEST_N.arrow).forEach(i=>qs.push({t:'arrow',i,s:Math.floor(Math.random()*REACTIONS[i].steps.length)}));
   shuf(P.filter(i=>SCHEME[REACTIONS[i].id]&&nrOf(i))).slice(0,TEST_N.name).forEach(i=>qs.push({t:'name',i}));
   // 반응 조건: 오답 보기는 다른 반응 분류에서 뽑음(산화끼리는 Jones·Swern 조건이 모두 같은 변환을 해서 정답이 둘이 됨).
@@ -5000,13 +5012,40 @@ $('sections').querySelectorAll('[data-sec]').forEach(b=>b.addEventListener('clic
   ri=REACTIONS.findIndex(r=>r.sec===b.dataset.sec);si=0;buildTabs();load();
 }));
 
-const GROUPS=[...new Set(REACTIONS.filter(r=>r.sec==='print').map(r=>r.g)),...BOOK_ORDER.map(c=>'책 · '+c).filter(g=>REACTIONS.some(r=>r.g===g)),...new Set(REACTIONS.filter(r=>r.sec==='book'&&!BOOK_ORDER.includes(tabLabel(r.g))).map(r=>r.g))];
+const GROUPS=[...new Set(REACTIONS.filter(r=>r.origSec==='basics').map(r=>r.g)),...new Set(REACTIONS.filter(r=>r.origSec==='print').map(r=>r.g)),...BOOK_ORDER.map(c=>'책 · '+c).filter(g=>REACTIONS.some(r=>r.g===g)),...new Set(REACTIONS.filter(r=>r.origSec==='book'&&!BOOK_ORDER.includes(tabLabel(r.g))).map(r=>r.g))];
 function buildTabs(){
   buildSections();
   syncSearchLock();
-  const g=REACTIONS[ri].g;
-  $('groups').innerHTML=GROUPS.filter(n=>secOfG(n)===REACTIONS[ri].sec).map(n=>`<button type="button" class="tab" role="tab" aria-selected="${n===g}" data-g="${n}">${tabLabel(n)}<small>${REACTIONS.filter(r=>r.g===n).length}</small></button>`).join('');
-  $('groups').querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  const cur=REACTIONS[ri];
+  const g=cur.g;
+  const grpBox=$('groups');
+  if(cur.sec==='basics'){
+    grpBox.classList.remove('is-tree');
+    grpBox.innerHTML=`<button type="button" class="tab" role="tab" aria-selected="true" data-g="기초">기초 메커니즘<small>${REACTIONS.filter(r=>r.sec==='basics').length}</small></button>`;
+  }else{
+    grpBox.classList.add('is-tree');
+    const themes=[...new Set(REACTIONS.filter(r=>r.sec==='named').map(r=>r.theme))];
+    grpBox.innerHTML=themes.map(th=>{
+      const thRx=REACTIONS.filter(r=>r.sec==='named'&&r.theme===th);
+      const thGroups=GROUPS.filter(n=>thRx.some(r=>r.g===n));
+      const isOpen=OPEN_THEMES.has(th)||th===cur.theme;
+      const btns=thGroups.map(n=>`<button type="button" class="tab" role="tab" aria-selected="${n===g}" data-g="${n}">${tabLabel(n)}<small>${thRx.filter(r=>r.g===n).length}</small></button>`).join('');
+      return `<div class="tree-branch${isOpen?'':' collapsed'}" data-theme="${th}">
+        <button type="button" class="tree-head" aria-expanded="${isOpen}"><span>${isOpen?'▾':'▸'} ${th}</span><span class="tree-cnt">${thRx.length}개</span></button>
+        <div class="tree-children">${btns}</div>
+      </div>`;
+    }).join('');
+    grpBox.querySelectorAll('.tree-head').forEach(hbtn=>hbtn.addEventListener('click',()=>{
+      const br=hbtn.closest('.tree-branch');
+      const th=br.dataset.theme;
+      const willOpen=br.classList.contains('collapsed');
+      if(willOpen)OPEN_THEMES.add(th);else OPEN_THEMES.delete(th);
+      br.classList.toggle('collapsed',!willOpen);
+      hbtn.setAttribute('aria-expanded',String(willOpen));
+      hbtn.querySelector('span').textContent=(willOpen?'▾':'▸')+' '+th;
+    }));
+  }
+  grpBox.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
     if(TEST)return;
     ri=REACTIONS.findIndex(r=>r.g===b.dataset.g);si=0;buildTabs();load();
   }));
@@ -5292,7 +5331,7 @@ function getDrillPool(ignoreCats, includeMastered) {
     if (DRILL.sec === 'wrong') {
       if (!DRILL.wrongSet.has(R.id)) return false;
     } else {
-      if (DRILL.sec !== 'all' && R.sec !== DRILL.sec) return false;
+      if (DRILL.sec !== 'all' && R.origSec !== DRILL.sec) return false;
       if (!includeMastered && DRILL.masteredSet.has(R.id)) return false;
     }
     if (!ignoreCats && DRILL.cats) {
@@ -6996,7 +7035,7 @@ function updateRxHeader() {
   const vis = showName(ri);
   const doneN = rxDoneSteps(R);
   $('rxTitle').textContent = vis ? R.name : `네임드 반응 문제 (${tabLabel(R.g)})`;
-  $('rxGroupBadge').textContent = `${SEC_NAME[R.sec]} · ${tabLabel(R.g)}`;
+  $('rxGroupBadge').textContent = R.sec === 'basics' ? '기초 메커니즘' : `${SEC_NAME[R.sec]} · ${R.theme} · ${tabLabel(R.g)}`;
   const pb = $('rxProgBadge');
   pb.textContent = doneN === R.steps.length ? `완료 ${doneN}/${R.steps.length}` : `진행 ${doneN}/${R.steps.length}`;
   pb.className = 'badge' + (doneN === R.steps.length ? ' done' : '');
