@@ -7413,7 +7413,7 @@ load();
     Cl:{r:16,col:'#10b981',hi:'#a7f3d0'},F:{r:13,col:'#10b981',hi:'#a7f3d0'},
     Pd:{r:18,col:'#0ea5e9',hi:'#bae6fd'},B:{r:14,col:'#0ea5e9',hi:'#bae6fd'}
   };
-  const stFor = el => { const b = el.replace(/[₀-₉0-9⁺⁻+-•]/g,''); return STYLE[b] || (/^(OH|HO|O|MeO|EtO|RO|AcO|BzO|CO)/.test(b)||b.includes('O')?STYLE.O:/P/.test(b)?STYLE.P:/N/.test(b)?STYLE.N:/^(S|HS|RS|Ts|Ms)/.test(b)?STYLE.S:/^(Cl|F)/.test(b)?STYLE.Cl:/^(Pd|B|Sn|Si|Li|Mg|Cu|Zn|Os|Ru|Cr|Ti)/.test(b)?STYLE.Pd:{r:b.length>1?16:11,col:'#64748b',hi:'#e2e8f0'}); };
+  const stFor = el => { const b = el.replace(/[₀-₉0-9⁺⁻+•-]/g,''); return STYLE[b] || (/^(OH|HO|O|MeO|EtO|RO|AcO|BzO|CO)/.test(b)||b.includes('O')?STYLE.O:/P/.test(b)?STYLE.P:/N/.test(b)?STYLE.N:/^(S|HS|RS|Ts|Ms)/.test(b)?STYLE.S:/^(Cl|F)/.test(b)?STYLE.Cl:/^(Pd|B|Sn|Si|Li|Mg|Cu|Zn|Os|Ru|Cr|Ti)/.test(b)?STYLE.Pd:{r:b.length>1?16:11,col:'#64748b',hi:'#e2e8f0'}); };
   const lerp = (a,b,u) => a + (b - a) * u;
   function sample(m, t){
     const seg = t < 0.5 ? 0 : 1, u = t < 0.5 ? t*2 : (t-0.5)*2, eu = u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
