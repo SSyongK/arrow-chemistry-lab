@@ -573,6 +573,19 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
 .tree-children{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px 8px;border-top:1px solid var(--line);background:var(--card)}
 .tree-branch.collapsed .tree-children{display:none}
 
+
+/* Side-by-side 2D (left) / 3D (right) compact layout */
+.split-2d3d{display:grid;grid-template-columns:1fr;gap:10px;align-items:stretch}
+@media(min-width:860px){
+  .split-2d3d{grid-template-columns:1.15fr 0.85fr}
+  .split-2d3d .canvas-scroll{height:100%;display:flex;align-items:center}
+  .split-2d3d .canvas-scroll .canvas{width:100%}
+  .split-2d3d .canvas svg{max-height:300px}
+}
+.p3d-wrap{margin-top:0 !important;display:flex;flex-direction:column;justify-content:space-between}
+#p3dBody{display:flex;flex-direction:column;flex:1;justify-content:space-between}
+#p3dBody[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -734,6 +747,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
               <button type="button" class="zbtn" data-z="1.5" aria-pressed="false">150%</button>
             </div>
           </div>
+          <div class="split-2d3d">
           <div class="canvas-scroll">
             <div class="canvas" id="canvasBox"><svg id="svg" role="img" aria-label="반응 구조식. 원자와 결합을 눌러 화살표를 그립니다."></svg></div>
           </div>
@@ -753,6 +767,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
                 <span id="p3dPct" style="min-width:34px;text-align:right">0%</span>
               </div>
             </div>
+          </div>
           </div>
         </div>
 
