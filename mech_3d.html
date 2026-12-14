@@ -3,47 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>3D 유기화학 메커니즘 애니메이션 (RDKit 3D)</title>
+<title>2D ↔ 3D 인터랙티브 화살표 & 반응 애니메이션</title>
 <style>
-:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#0284c7;--accent-bg:rgba(2,132,199,.1)}
-[data-theme="dark"]{--bg:#0b1120;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--line:#1e293b;--accent:#38bdf8;--accent-bg:rgba(56,189,248,.14)}
+:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#0284c7;--accent-bg:rgba(2,132,199,.1);--ok:#16a34a;--ok-bg:rgba(22,163,74,.12);--bad:#dc2626;--bad-bg:rgba(220,38,38,.12)}
+[data-theme="dark"]{--bg:#0b1120;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--line:#1e293b;--accent:#38bdf8;--accent-bg:rgba(56,189,248,.14);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--bad:#f87171;--bad-bg:rgba(248,113,113,.14)}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 56px}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:1.3rem}
-.sub{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 56px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.25rem}
+.sub{margin:2px 0 0;color:var(--muted);font-size:.86rem}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:10px;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;font:inherit;font-size:.84rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.88rem;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:transparent;color:var(--muted);padding:7px 12px;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.86rem;font-weight:600}
 .tab[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-.stage-wrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 45%, rgba(56,189,248,.07), transparent 70%), var(--bg);margin:12px 0}
-canvas{display:block;width:100%;height:440px;cursor:grab;touch-action:none}
-canvas:active{cursor:grabbing}
-.hud{position:absolute;top:12px;left:14px;pointer-events:none;font-size:.82rem;color:var(--muted)}
-.stage-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent);font-weight:700;font-size:.82rem;margin-bottom:4px}
+.stage-wrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 45%, rgba(56,189,248,.07), transparent 70%), var(--bg);margin:10px 0}
+canvas{display:block;width:100%;height:450px;cursor:crosshair;touch-action:none}
+.hud{position:absolute;top:12px;left:14px;pointer-events:none;font-size:.8rem;color:var(--muted)}
+.hud-right{position:absolute;top:12px;right:14px;display:flex;gap:6px;align-items:center}
+.stage-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent);font-weight:700;font-size:.8rem;margin-bottom:4px}
+.msg{padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:.88rem;font-weight:600;margin:8px 0}
+.msg.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.msg.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
 .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
-.slider-wrap{flex:1;min-width:220px;display:flex;align-items:center;gap:10px}
+.slider-wrap{flex:1;min-width:210px;display:flex;align-items:center;gap:10px}
 input[type="range"]{flex:1;accent-color:var(--accent)}
-.def-box{margin-top:14px;padding:12px 14px;border-left:4px solid var(--accent);border-radius:10px;background:var(--accent-bg);font-size:.9rem}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin-top:8px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.def-box{margin-top:12px;padding:12px 14px;border-left:4px solid var(--accent);border-radius:10px;background:var(--accent-bg);font-size:.88rem}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1>🧊 3D 유기화학 메커니즘 애니메이션</h1>
-      <p class="sub">RDKit 3D Conformer 기반 · 드래그로 3D 회전 / 슬라이더로 반응 경로 탐색</p>
+      <h1>🧊 2D ↔ 3D 인터랙티브 화살표 &amp; 반응 애니메이션</h1>
+      <p class="sub">유튜브처럼 2D/3D를 오가며 직접 화살표를 그리고, 정답 시 3D 반응 애니메이션을 확인하세요</p>
     </div>
     <div class="row">
-      <a class="btn" href="index.html">✏️ 화살표 연습 앱</a>
+      <a class="btn" href="index.html">✏️ 2D 전체 문제(150+)</a>
       <a class="btn" href="basics_guide.html">📘 이론·용어</a>
       <button type="button" class="btn" id="themeBtn">🌙 다크 모드</button>
     </div>
@@ -52,38 +56,49 @@ input[type="range"]{flex:1;accent-color:var(--accent)}
   <div class="tabs" id="rxTabs"></div>
 
   <section class="card">
-    <h2 id="rxTitle" style="margin:0 0 4px;font-size:1.12rem"></h2>
-    <p id="rxSub" style="margin:0;color:var(--muted);font-size:.9rem"></p>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div>
+        <h2 id="rxTitle" style="margin:0 0 2px;font-size:1.1rem"></h2>
+        <p id="rxSub" style="margin:0;color:var(--muted);font-size:.88rem"></p>
+      </div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="차원 전환">
+          <button type="button" id="btn2d" aria-pressed="false">2D 평면</button>
+          <button type="button" id="btn3d" aria-pressed="true">3D 입체</button>
+        </div>
+        <div class="seg" role="group" aria-label="모드 전환">
+          <button type="button" id="modePractice" aria-pressed="true">화살표 연습</button>
+          <button type="button" id="modeWatch" aria-pressed="false">바로 감상</button>
+        </div>
+      </div>
+    </div>
 
     <div class="stage-wrap">
       <canvas id="cv"></canvas>
       <div class="hud">
         <div class="stage-pill" id="stageLabel"></div>
-        <div>드래그: 3D 회전 · 스크롤: 줌</div>
+        <div id="hudHint">클릭: 원자/결합 선택 → 화살표 그리기 · 빈 공간 드래그: 3D 회전</div>
+      </div>
+      <div class="hud-right">
+        <span class="stage-pill" id="arrowCount">화살표 0 / 2</span>
       </div>
     </div>
 
+    <div class="msg" id="msgBox">출발점(원자 또는 결합)을 클릭한 뒤, 도착점을 클릭하세요.</div>
+
     <div class="controls">
       <div class="row">
-        <button type="button" class="btn primary" id="playBtn">⏸ 일시정지</button>
-        <button type="button" class="btn" id="resetViewBtn">⟲ 각도 초기화</button>
-        <button type="button" class="btn" id="orbBtn" aria-pressed="true">오비탈/화살표</button>
-        <button type="button" class="btn" id="hBtn" aria-pressed="true">수소(H) 표시</button>
+        <button type="button" class="btn primary" id="playBtn">▶ 반응 재생</button>
+        <button type="button" class="btn" id="hintBtn">💡 힌트</button>
+        <button type="button" class="btn" id="resetBtn">↺ 다시 그리기</button>
+        <button type="button" class="btn" id="orbBtn" aria-pressed="true">오비탈 표시</button>
+        <button type="button" class="btn" id="hBtn" aria-pressed="true">수소(H)</button>
       </div>
       <div class="slider-wrap">
         <span style="font-size:.82rem;font-weight:700">진행도</span>
         <input type="range" id="prog" min="0" max="1000" value="0">
         <span id="pct" style="font-size:.82rem;min-width:38px;text-align:right">0%</span>
       </div>
-    </div>
-
-    <div class="legend">
-      <span><i class="dot" style="background:#334155"></i>C</span>
-      <span><i class="dot" style="background:#e2e8f0;border:1px solid #94a3b8"></i>H</span>
-      <span><i class="dot" style="background:#ef4444"></i>O</span>
-      <span><i class="dot" style="background:#3b82f6"></i>N</span>
-      <span><i class="dot" style="background:#991b1b"></i>Br</span>
-      <span><i class="dot" style="background:#0284c7"></i>전자 이동 / 오비탈</span>
     </div>
 
     <div class="def-box">
@@ -93,7 +108,7 @@ input[type="range"]{flex:1;accent-color:var(--accent)}
 </div>
 
 <script>
-const MECHS = [{"id": "sn2", "title": "Sₙ2 뒷면 공격 & Walden 입체 반전", "sub": "Nu⁻ (CN⁻)가 C–Br의 σ* 반결합성 오비탈(180° 뒤쪽)을 공격해 우산처럼 입체 반전", "stages": ["반응물 (Backside 접근)", "전이상태 (삼각쌍뿔, 평면)", "생성물 (입체 반전 완료)"], "els": ["C", "Br", "CH₃", "Et", "H", "C", "N"], "frames": [[[0.0, 0.0, 0.0], [1.92, 0.0, 0.0], [-0.52, 1.38, 0.0], [-0.52, -0.69, 1.2], [-0.38, -0.51, -0.89], [-3.4, 0.0, 0.0], [-4.56, 0.0, 0.0]], [[0.0, 0.0, 0.0], [2.35, 0.0, 0.0], [0.0, 1.5, 0.0], [0.0, -0.75, 1.3], [0.0, -0.55, -0.95], [-2.2, 0.0, 0.0], [-3.36, 0.0, 0.0]], [[0.0, 0.0, 0.0], [3.6, 0.15, 0.0], [0.52, 1.38, 0.0], [0.52, -0.69, 1.2], [0.38, -0.51, -0.89], [-1.46, 0.0, 0.0], [-2.62, 0.0, 0.0]]], "bonds": [[0, 2, 1, "keep"], [0, 3, 1, "keep"], [0, 4, 1, "keep"], [0, 1, 1, "break"], [5, 0, 1, "form"], [5, 6, 3, "keep"]], "arrows": [[5, 0], [0, 1]], "orbital": {"atom": 0, "dir": [-1, 0, 0], "label": "σ* LUMO"}, "defense": "The nucleophile attacks the C–Br σ* antibonding orbital from 180° backside. Passing through a trigonal bipyramidal transition state, the three substituents invert like an umbrella (Walden inversion)."}, {"id": "sn1", "title": "Sₙ1 평면 탄소양이온 (RDKit 3D)", "sub": "Br⁻가 먼저 해리(RDS)해 평면 sp² 탄소양이온(빈 p 오비탈)을 만든 뒤 H₂O가 공격", "stages": ["출발물질 (사면체 sp³)", "중간체 (평면 sp² 양이온)", "친핵체 공격 (라세미화)"], "els": ["C", "C", "C", "C", "H", "H", "H", "H", "H", "H", "H", "H", "H", "Br", "OH₂"], "frames": [[[1.478, -0.355, -0.526], [0.0, 0.0, 0.0], [-0.609, 1.044, -1.062], [-0.862, -1.348, -0.162], [1.834, -1.053, 0.238], [1.741, -0.753, -1.511], [2.008, 0.591, -0.381], [0.01, 1.931, -0.894], [-0.711, 0.891, -2.14], [-1.599, 1.248, -0.643], [-1.842, -1.043, 0.219], [-1.01, -1.921, -1.083], [-0.408, -2.004, 0.587], [-0.008, 0.684, 1.815], [0.014, -1.269, -3.369]], [[1.476, -0.196, -0.105], [0.0, 0.0, 0.0], [-0.61, 1.203, -0.641], [-0.864, -1.19, 0.259], [1.832, -0.894, 0.659], [1.739, -0.594, -1.09], [2.006, 0.75, 0.04], [0.008, 2.09, -0.473], [-0.713, 1.049, -1.719], [-1.601, 1.407, -0.222], [-1.844, -0.884, 0.64], [-1.011, -1.762, -0.662], [-0.409, -1.846, 1.008], [-0.013, 1.198, 3.182], [0.012, -1.093, -2.901]], [[1.475, -0.038, 0.316], [0.0, 0.0, 0.0], [-0.612, 1.361, -0.22], [-0.866, -1.031, 0.68], [1.83, -0.736, 1.08], [1.737, -0.436, -0.669], [2.005, 0.909, 0.461], [0.006, 2.248, -0.052], [-0.715, 1.208, -1.298], [-1.602, 1.565, 0.199], [-1.845, -0.726, 1.061], [-1.013, -1.603, -0.241], [-0.411, -1.687, 1.429], [-0.015, 1.375, 3.65], [0.006, -0.511, -1.357]]], "bonds": [[0, 1, 1, "keep"], [1, 2, 1, "keep"], [1, 3, 1, "keep"], [0, 4, 1, "keep"], [0, 5, 1, "keep"], [0, 6, 1, "keep"], [2, 7, 1, "keep"], [2, 8, 1, "keep"], [2, 9, 1, "keep"], [3, 10, 1, "keep"], [3, 11, 1, "keep"], [3, 12, 1, "keep"], [1, 13, 1, "break"], [14, 1, 1, "form"]], "arrows": [[1, 13], [14, 1]], "orbital": {"atom": 1, "dir": [-0.004, 0.352, 0.936], "label": "빈 p 오비탈 (양면 공격)", "both": true}, "defense": "C–Br bond cleavage is the rate-determining step, forming a trigonal planar sp² carbocation with an empty p orbital. Water can attack equally from either face, leading to racemization."}, {"id": "e2_chair", "title": "E2 의자형 Trans-diaxial 제거 (RDKit 3D)", "sub": "Br과 180° 반평면(anti-periplanar)에 놓인 axial β-H만 선택적으로 제거", "stages": ["의자형 (Trans-diaxial 확인)", "협동 전이상태 (E2)", "사이클로헥센 (Half-chair)"], "els": ["C", "C", "C", "C", "C", "C", "C", "Br", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "EtO⁻"], "frames": [[[-1.805, 0.209, -0.922], [-1.11, 0.202, 0.447], [-0.484, -1.181, 0.715], [0.751, -1.449, -0.147], [1.793, -0.341, -0.016], [1.2, 1.046, -0.26], [-0.023, 1.275, 0.623], [-0.719, 3.077, 0.337], [-1.097, 0.136, -1.753], [-2.5, -0.635, -1.003], [-2.397, 1.118, -1.066], [-1.891, 0.366, 1.201], [-1.224, -1.973, 0.552], [-0.195, -1.24, 1.773], [1.198, -2.406, 0.145], [0.456, -1.551, -1.198], [2.614, -0.521, -0.719], [2.227, -0.374, 0.991], [1.967, 1.803, -0.053], [0.943, 1.154, -1.321], [0.296, 1.286, 1.673], [-3.527, 0.71, 2.781]], [[-1.805, 0.209, -0.922], [-1.11, 0.202, 0.447], [-0.484, -1.181, 0.715], [0.751, -1.449, -0.147], [1.793, -0.341, -0.016], [1.2, 1.046, -0.26], [-0.023, 1.275, 0.623], [-0.968, 3.723, 0.234], [-1.097, 0.136, -1.753], [-2.5, -0.635, -1.003], [-2.397, 1.118, -1.066], [-2.176, 0.426, 1.476], [-1.224, -1.973, 0.552], [-0.195, -1.24, 1.773], [1.198, -2.406, 0.145], [0.456, -1.551, -1.198], [2.614, -0.521, -0.719], [2.227, -0.374, 0.991], [1.967, 1.803, -0.053], [0.943, 1.154, -1.321], [0.296, 1.286, 1.673], [-2.922, 0.583, 2.197]], [[-1.805, 0.209, -0.922], [-1.11, 0.202, 0.447], [-0.484, -1.181, 0.715], [0.751, -1.449, -0.147], [1.793, -0.341, -0.016], [1.2, 1.046, -0.26], [-0.023, 1.275, 0.623], [-1.378, 4.784, 0.066], [-1.097, 0.136, -1.753], [-2.5, -0.635, -1.003], [-2.397, 1.118, -1.066], [-2.78, 0.553, 2.059], [-1.224, -1.973, 0.552], [-0.195, -1.24, 1.773], [1.198, -2.406, 0.145], [0.456, -1.551, -1.198], [2.614, -0.521, -0.719], [2.227, -0.374, 0.991], [1.967, 1.803, -0.053], [0.943, 1.154, -1.321], [0.296, 1.286, 1.673], [-3.492, 0.702, 2.746]]], "bonds": [[0, 1, 1, "keep"], [1, 2, 1, "keep"], [2, 3, 1, "keep"], [3, 4, 1, "keep"], [4, 5, 1, "keep"], [5, 6, 1, "keep"], [6, 7, 1, "break"], [6, 1, 1, "double"], [0, 8, 1, "keep"], [0, 9, 1, "keep"], [0, 10, 1, "keep"], [1, 11, 1, "break"], [2, 12, 1, "keep"], [2, 13, 1, "keep"], [3, 14, 1, "keep"], [3, 15, 1, "keep"], [4, 16, 1, "keep"], [4, 17, 1, "keep"], [5, 18, 1, "keep"], [5, 19, 1, "keep"], [6, 20, 1, "keep"], [21, 11, 1, "form"]], "arrows": [[21, 11], [11, 6], [6, 7]], "orbital": {"atom": 6, "dir": [0.356, -0.923, 0.146], "label": "C–Br σ* (180°)"}, "defense": "In the chair conformation, only the axial β-hydrogen on C6 is anti-periplanar (180° trans-diaxial) to the leaving bromine. Concerted deprotonation and Br⁻ departure yield 3-methylcyclohexene stereospecifically."}, {"id": "da_endo", "title": "Diels–Alder 3D Endo-Norbornene (RDKit 3D)", "sub": "Cyclopentadiene + Maleic anhydride가 2차 궤도 상호작용으로 endo 이환계 형성", "stages": ["접근 (Endo 배향)", "협동 [4+2] 전이상태", "3D Norbornene 생성물"], "els": ["O", "C", "O", "C", "O", "C", "C", "C", "C", "C", "C", "C", "H", "H", "H", "H", "H", "H", "H", "H"], "frames": [[[4.246, -1.21, 0.748], [3.666, -0.388, 0.057], [4.096, 0.88, -0.144], [3.209, 1.583, -0.886], [3.326, 2.768, -1.155], [2.072, 0.719, -1.315], [2.385, -0.635, -0.668], [-1.462, -1.145, 0.962], [-2.677, -1.342, 0.079], [-2.951, -0.156, -0.489], [-1.92, 0.831, 0.017], [-1.775, 0.279, 1.442], [2.043, 0.657, -2.408], [2.525, -1.426, -1.412], [-1.337, -1.877, 1.761], [-3.195, -2.276, -0.087], [-3.734, 0.055, -1.202], [-2.207, 1.881, -0.038], [-0.966, 0.741, 2.017], [-2.699, 0.347, 2.032]], [[3.284, -1.313, 0.999], [2.704, -0.491, 0.308], [3.134, 0.777, 0.107], [2.247, 1.48, -0.635], [2.364, 2.665, -0.904], [1.11, 0.616, -1.064], [1.423, -0.738, -0.417], [-0.836, -1.078, 0.799], [-2.051, -1.275, -0.084], [-2.325, -0.089, -0.652], [-1.294, 0.898, -0.146], [-1.149, 0.346, 1.279], [1.081, 0.554, -2.157], [1.563, -1.529, -1.161], [-0.711, -1.81, 1.598], [-2.569, -2.209, -0.25], [-3.108, 0.122, -1.365], [-1.581, 1.948, -0.201], [-0.34, 0.808, 1.854], [-2.073, 0.414, 1.869]], [[2.658, -1.38, 1.162], [2.078, -0.558, 0.471], [2.508, 0.71, 0.27], [1.621, 1.413, -0.472], [1.738, 2.598, -0.741], [0.484, 0.549, -0.901], [0.797, -0.805, -0.254], [-0.403, -1.032, 0.686], [-1.618, -1.229, -0.197], [-1.892, -0.043, -0.765], [-0.861, 0.944, -0.259], [-0.716, 0.392, 1.166], [0.455, 0.487, -1.994], [0.937, -1.596, -0.998], [-0.278, -1.764, 1.485], [-2.136, -2.163, -0.363], [-2.675, 0.168, -1.478], [-1.148, 1.994, -0.314], [0.093, 0.854, 1.741], [-1.64, 0.46, 1.756]]], "bonds": [[0, 1, 2, "keep"], [1, 2, 1, "keep"], [2, 3, 1, "keep"], [3, 4, 2, "keep"], [3, 5, 1, "keep"], [5, 6, 1, "break_double"], [6, 7, 1, "form"], [7, 8, 1, "double_to_single"], [8, 9, 2, "keep"], [9, 10, 1, "double_to_single"], [10, 11, 1, "keep"], [6, 1, 1, "keep"], [11, 7, 1, "keep"], [10, 5, 1, "form"], [5, 12, 1, "keep"], [6, 13, 1, "keep"], [7, 14, 1, "keep"], [8, 15, 1, "keep"], [9, 16, 1, "keep"], [10, 17, 1, "keep"], [11, 18, 1, "keep"], [11, 19, 1, "keep"]], "arrows": [[7, 6], [5, 10], [8, 9]], "defense": "Secondary orbital interaction between the anhydride carbonyl π* orbitals and the diene's internal p orbitals stabilizes the endo transition state, giving the 3D endo-norbornene bicyclic product."}];
+const MECHS = [{"id": "sn2", "title": "Sₙ2 뒷면 공격 & 입체 반전", "sub": "CN⁻(탄소)에서 중심 C로, 그리고 C–Br 결합에서 Br로 화살표 2개를 그리세요.", "stages": ["출발물질 (화살표 그리기)", "전이상태 (삼각쌍뿔 평면)", "생성물 (Walden 입체 반전)"], "els": ["C", "Br", "CH₃", "Et", "H", "C", "N"], "frames": [[[0.0, 0.0, 0.0], [1.92, 0.0, 0.0], [-0.52, 1.38, 0.0], [-0.52, -0.69, 1.2], [-0.38, -0.51, -0.89], [-3.4, 0.0, 0.0], [-4.56, 0.0, 0.0]], [[0.0, 0.0, 0.0], [2.35, 0.0, 0.0], [0.0, 1.5, 0.0], [0.0, -0.75, 1.3], [0.0, -0.55, -0.95], [-2.2, 0.0, 0.0], [-3.36, 0.0, 0.0]], [[0.0, 0.0, 0.0], [3.6, 0.15, 0.0], [0.52, 1.38, 0.0], [0.52, -0.69, 1.2], [0.38, -0.51, -0.89], [-1.46, 0.0, 0.0], [-2.62, 0.0, 0.0]]], "bonds": [[0, 2, 1, "keep"], [0, 3, 1, "keep"], [0, 4, 1, "keep"], [0, 1, 1, "break"], [5, 0, 1, "form"], [5, 6, 3, "keep"]], "reqArrows": [{"from": "a:5", "to": "a:0", "hint": "친핵체 CN⁻의 탄소가 C–Br의 σ* 반결합성 오비탈(180° 뒷면)을 공격합니다."}, {"from": "b:3", "to": "a:1", "hint": "C–Br 결합 전자가 이탈기 Br⁻로 이동합니다."}], "orbital": {"atom": 0, "dir": [-1, 0, 0], "label": "σ* LUMO"}, "view2d": {"rx": 0.0, "ry": 0.0}, "view3d": {"rx": 0.28, "ry": -0.45}, "defense": "The nucleophile attacks the C–Br σ* antibonding orbital from 180° backside. Passing through a trigonal bipyramidal transition state, the three substituents invert like an umbrella (Walden inversion)."}, {"id": "sn1", "title": "Sₙ1 평면 탄소양이온 (RDKit 3D)", "sub": "C–Br 결합에서 Br로(해리), 그리고 H₂O에서 중심 C로(공격) 화살표 2개를 그리세요.", "stages": ["출발물질 (사면체 sp³)", "중간체 (평면 sp² 양이온)", "친핵체 공격 (라세미화)"], "els": ["C", "C", "C", "C", "H", "H", "H", "H", "H", "H", "H", "H", "H", "Br", "OH₂"], "frames": [[[1.478, -0.355, -0.526], [0.0, 0.0, 0.0], [-0.609, 1.044, -1.062], [-0.862, -1.348, -0.162], [1.834, -1.053, 0.238], [1.741, -0.753, -1.511], [2.008, 0.591, -0.381], [0.01, 1.931, -0.894], [-0.711, 0.891, -2.14], [-1.599, 1.248, -0.643], [-1.842, -1.043, 0.219], [-1.01, -1.921, -1.083], [-0.408, -2.004, 0.587], [-0.008, 0.684, 1.815], [0.014, -1.269, -3.369]], [[1.476, -0.196, -0.105], [0.0, 0.0, 0.0], [-0.61, 1.203, -0.641], [-0.864, -1.19, 0.259], [1.832, -0.894, 0.659], [1.739, -0.594, -1.09], [2.006, 0.75, 0.04], [0.008, 2.09, -0.473], [-0.713, 1.049, -1.719], [-1.601, 1.407, -0.222], [-1.844, -0.884, 0.64], [-1.011, -1.762, -0.662], [-0.409, -1.846, 1.008], [-0.013, 1.198, 3.182], [0.012, -1.093, -2.901]], [[1.475, -0.038, 0.316], [0.0, 0.0, 0.0], [-0.612, 1.361, -0.22], [-0.866, -1.031, 0.68], [1.83, -0.736, 1.08], [1.737, -0.436, -0.669], [2.005, 0.909, 0.461], [0.006, 2.248, -0.052], [-0.715, 1.208, -1.298], [-1.602, 1.565, 0.199], [-1.845, -0.726, 1.061], [-1.013, -1.603, -0.241], [-0.411, -1.687, 1.429], [-0.015, 1.375, 3.65], [0.006, -0.511, -1.357]]], "bonds": [[0, 1, 1, "keep"], [1, 2, 1, "keep"], [1, 3, 1, "keep"], [0, 4, 1, "keep"], [0, 5, 1, "keep"], [0, 6, 1, "keep"], [2, 7, 1, "keep"], [2, 8, 1, "keep"], [2, 9, 1, "keep"], [3, 10, 1, "keep"], [3, 11, 1, "keep"], [3, 12, 1, "keep"], [1, 13, 1, "break"], [14, 1, 1, "form"]], "reqArrows": [{"from": "b:12", "to": "a:13", "hint": "C–Br 결합이 먼저 해리되어 3차 탄소양이온을 만듭니다 (RDS)."}, {"from": "a:14", "to": "a:1", "hint": "물(H₂O)의 산소가 평면 sp² 탄소양이온의 빈 p 오비탈을 공격합니다."}], "orbital": {"atom": 1, "dir": [-0.004, 0.352, 0.936], "label": "빈 p 오비탈", "both": true}, "view2d": {"rx": 0.0, "ry": 0.0}, "view3d": {"rx": 0.35, "ry": -0.55}, "defense": "C–Br bond cleavage is the rate-determining step, forming a trigonal planar sp² carbocation with an empty p orbital. Water can attack equally from either face, leading to racemization."}, {"id": "e2_chair", "title": "E2 의자형 Trans-diaxial 제거 (RDKit 3D)", "sub": "EtO⁻ → axial H, C–H 결합 → C1–C6 결합, C–Br 결합 → Br 순서로 화살표 3개를 그리세요.", "stages": ["의자형 (Trans-diaxial 확인)", "협동 전이상태 (E2)", "사이클로헥센 (Half-chair)"], "els": ["C", "C", "C", "C", "C", "C", "C", "Br", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "EtO⁻"], "frames": [[[-1.805, 0.209, -0.922], [-1.11, 0.202, 0.447], [-0.484, -1.181, 0.715], [0.751, -1.449, -0.147], [1.793, -0.341, -0.016], [1.2, 1.046, -0.26], [-0.023, 1.275, 0.623], [-0.719, 3.077, 0.337], [-1.097, 0.136, -1.753], [-2.5, -0.635, -1.003], [-2.397, 1.118, -1.066], [-1.891, 0.366, 1.201], [-1.224, -1.973, 0.552], [-0.195, -1.24, 1.773], [1.198, -2.406, 0.145], [0.456, -1.551, -1.198], [2.614, -0.521, -0.719], [2.227, -0.374, 0.991], [1.967, 1.803, -0.053], [0.943, 1.154, -1.321], [0.296, 1.286, 1.673], [-3.527, 0.71, 2.781]], [[-1.805, 0.209, -0.922], [-1.11, 0.202, 0.447], [-0.484, -1.181, 0.715], [0.751, -1.449, -0.147], [1.793, -0.341, -0.016], [1.2, 1.046, -0.26], [-0.023, 1.275, 0.623], [-0.968, 3.723, 0.234], [-1.097, 0.136, -1.753], [-2.5, -0.635, -1.003], [-2.397, 1.118, -1.066], [-2.176, 0.426, 1.476], [-1.224, -1.973, 0.552], [-0.195, -1.24, 1.773], [1.198, -2.406, 0.145], [0.456, -1.551, -1.198], [2.614, -0.521, -0.719], [2.227, -0.374, 0.991], [1.967, 1.803, -0.053], [0.943, 1.154, -1.321], [0.296, 1.286, 1.673], [-2.922, 0.583, 2.197]], [[-1.805, 0.209, -0.922], [-1.11, 0.202, 0.447], [-0.484, -1.181, 0.715], [0.751, -1.449, -0.147], [1.793, -0.341, -0.016], [1.2, 1.046, -0.26], [-0.023, 1.275, 0.623], [-1.378, 4.784, 0.066], [-1.097, 0.136, -1.753], [-2.5, -0.635, -1.003], [-2.397, 1.118, -1.066], [-2.78, 0.553, 2.059], [-1.224, -1.973, 0.552], [-0.195, -1.24, 1.773], [1.198, -2.406, 0.145], [0.456, -1.551, -1.198], [2.614, -0.521, -0.719], [2.227, -0.374, 0.991], [1.967, 1.803, -0.053], [0.943, 1.154, -1.321], [0.296, 1.286, 1.673], [-3.492, 0.702, 2.746]]], "bonds": [[0, 1, 1, "keep"], [1, 2, 1, "keep"], [2, 3, 1, "keep"], [3, 4, 1, "keep"], [4, 5, 1, "keep"], [5, 6, 1, "keep"], [6, 7, 1, "break"], [6, 1, 1, "single_to_double"], [0, 8, 1, "keep"], [0, 9, 1, "keep"], [0, 10, 1, "keep"], [1, 11, 1, "break"], [2, 12, 1, "keep"], [2, 13, 1, "keep"], [3, 14, 1, "keep"], [3, 15, 1, "keep"], [4, 16, 1, "keep"], [4, 17, 1, "keep"], [5, 18, 1, "keep"], [5, 19, 1, "keep"], [6, 20, 1, "keep"], [21, 11, 1, "form"]], "reqArrows": [{"from": "a:21", "to": "a:11", "hint": "EtO⁻ 염기가 Br과 180° 반평면(trans-diaxial)에 있는 axial β-H를 공격합니다."}, {"from": "b:11", "to": "b:7", "hint": "C–H 결합 전자가 C1–C6 사이로 들어가 이중결합을 만듭니다."}, {"from": "b:6", "to": "a:7", "hint": "동시에 C–Br 결합이 끊어져 Br⁻가 이탈합니다."}], "orbital": {"atom": 6, "dir": [0.356, -0.923, 0.146], "label": "C–Br σ* (180°)"}, "view2d": {"rx": 0.0, "ry": 0.0}, "view3d": {"rx": 0.35, "ry": -0.35}, "defense": "In the chair conformation, only the axial β-hydrogen on C6 is anti-periplanar (180° trans-diaxial) to the leaving bromine. Concerted deprotonation and Br⁻ departure yield 3-methylcyclohexene stereospecifically."}, {"id": "da_endo", "title": "Diels–Alder 3D Endo-Norbornene (RDKit 3D)", "sub": "Diene과 Dienophile의 π 결합을 고리형으로 연결해 화살표 3개를 그리세요.", "stages": ["접근 (Endo 배향)", "협동 [4+2] 전이상태", "3D Norbornene 생성물"], "els": ["O", "C", "O", "C", "O", "C", "C", "C", "C", "C", "C", "C", "H", "H", "H", "H", "H", "H", "H", "H"], "frames": [[[4.246, -1.21, 0.748], [3.666, -0.388, 0.057], [4.096, 0.88, -0.144], [3.209, 1.583, -0.886], [3.326, 2.768, -1.155], [2.072, 0.719, -1.315], [2.385, -0.635, -0.668], [-1.462, -1.145, 0.962], [-2.677, -1.342, 0.079], [-2.951, -0.156, -0.489], [-1.92, 0.831, 0.017], [-1.775, 0.279, 1.442], [2.043, 0.657, -2.408], [2.525, -1.426, -1.412], [-1.337, -1.877, 1.761], [-3.195, -2.276, -0.087], [-3.734, 0.055, -1.202], [-2.207, 1.881, -0.038], [-0.966, 0.741, 2.017], [-2.699, 0.347, 2.032]], [[3.284, -1.313, 0.999], [2.704, -0.491, 0.308], [3.134, 0.777, 0.107], [2.247, 1.48, -0.635], [2.364, 2.665, -0.904], [1.11, 0.616, -1.064], [1.423, -0.738, -0.417], [-0.836, -1.078, 0.799], [-2.051, -1.275, -0.084], [-2.325, -0.089, -0.652], [-1.294, 0.898, -0.146], [-1.149, 0.346, 1.279], [1.081, 0.554, -2.157], [1.563, -1.529, -1.161], [-0.711, -1.81, 1.598], [-2.569, -2.209, -0.25], [-3.108, 0.122, -1.365], [-1.581, 1.948, -0.201], [-0.34, 0.808, 1.854], [-2.073, 0.414, 1.869]], [[2.658, -1.38, 1.162], [2.078, -0.558, 0.471], [2.508, 0.71, 0.27], [1.621, 1.413, -0.472], [1.738, 2.598, -0.741], [0.484, 0.549, -0.901], [0.797, -0.805, -0.254], [-0.403, -1.032, 0.686], [-1.618, -1.229, -0.197], [-1.892, -0.043, -0.765], [-0.861, 0.944, -0.259], [-0.716, 0.392, 1.166], [0.455, 0.487, -1.994], [0.937, -1.596, -0.998], [-0.278, -1.764, 1.485], [-2.136, -2.163, -0.363], [-2.675, 0.168, -1.478], [-1.148, 1.994, -0.314], [0.093, 0.854, 1.741], [-1.64, 0.46, 1.756]]], "bonds": [[0, 1, 2, "keep"], [1, 2, 1, "keep"], [2, 3, 1, "keep"], [3, 4, 2, "keep"], [3, 5, 1, "keep"], [5, 6, 2, "double_to_single"], [6, 7, 1, "form"], [7, 8, 2, "double_to_single"], [8, 9, 1, "single_to_double"], [9, 10, 2, "double_to_single"], [10, 11, 1, "keep"], [6, 1, 1, "keep"], [11, 7, 1, "keep"], [10, 5, 1, "form"], [5, 12, 1, "keep"], [6, 13, 1, "keep"], [7, 14, 1, "keep"], [8, 15, 1, "keep"], [9, 16, 1, "keep"], [10, 17, 1, "keep"], [11, 18, 1, "keep"], [11, 19, 1, "keep"]], "reqArrows": [{"from": "b:7", "to": "a:6", "hint": "Diene의 π 결합(C1=C2)이 Dienophile 탄소를 공격해 첫 번째 σ 결합을 만듭니다."}, {"from": "b:5", "to": "a:10", "hint": "Dienophile의 π 결합이 Diene 반대쪽 탄소를 공격해 두 번째 σ 결합을 만듭니다."}, {"from": "b:9", "to": "b:8", "hint": "Diene의 나머지 π 결합이 가운데로 이동해 새 이중결합을 만듭니다."}], "view2d": {"rx": 0.0, "ry": 0.0}, "view3d": {"rx": 0.35, "ry": -0.55}, "defense": "Secondary orbital interaction between the anhydride carbonyl π* orbitals and the diene's internal p orbitals stabilizes the endo transition state, giving the 3D endo-norbornene bicyclic product."}];
 const THEME_KEY = 'arrowlab.theme';
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme', t);
@@ -107,36 +122,68 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 });
 
 const ATOM_STYLE = {
-  C: {r: 15, col: '#475569', hi: '#94a3b8'},
+  C: {r: 14, col: '#475569', hi: '#94a3b8'},
   H: {r: 10, col: '#cbd5e1', hi: '#ffffff', text: '#0f172a'},
   O: {r: 16, col: '#dc2626', hi: '#fca5a5'},
   N: {r: 16, col: '#2563eb', hi: '#93c5fd'},
   Br: {r: 22, col: '#991b1b', hi: '#f87171'},
-  'CH₃': {r: 20, col: '#334155', hi: '#94a3b8'},
-  Et: {r: 21, col: '#334155', hi: '#94a3b8'},
+  'CH₃': {r: 19, col: '#334155', hi: '#94a3b8'},
+  Et: {r: 20, col: '#334155', hi: '#94a3b8'},
   'OH₂': {r: 18, col: '#dc2626', hi: '#fca5a5'},
   'EtO⁻': {r: 20, col: '#dc2626', hi: '#fca5a5'}
 };
 
-let curIdx = 0, tVal = 0, playing = true, dir = 1, showOrb = true, showH = true;
-let rotX = 0.28, rotY = -0.45, zoom = 62;
+let curIdx = 0, tVal = 0, playing = false, dir = 1, showOrb = true, showH = true;
+let is3D = true, dimBlend = 1.0, targetDim = 1.0; // 0 = 2D, 1 = 3D
+let mode = 'practice'; // 'practice' | 'watch'
+let rotX = 0.28, rotY = -0.45, targetRX = 0.28, targetRY = -0.45, camAnim = false;
+let zoom = 62;
+let drawnArrows = []; // [{from, to}]
+let pendingSrc = null, hoverTarget = null;
+
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+
+function setMsg(txt, cls=''){
+  const el = document.getElementById('msgBox');
+  el.textContent = txt;
+  el.className = 'msg ' + cls;
+}
 
 function buildTabs(){
   const box = document.getElementById('rxTabs');
   box.innerHTML = MECHS.map((m, i) => `<button type="button" class="tab" aria-selected="${i===curIdx}" data-i="${i}">${m.title}</button>`).join('');
   box.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
-    curIdx = +b.dataset.i; tVal = 0; dir = 1; playing = true;
-    document.getElementById('playBtn').textContent = '⏸ 일시정지';
-    buildTabs(); loadMech();
+    curIdx = +b.dataset.i;
+    buildTabs();
+    loadMech();
   }));
 }
+
 function loadMech(){
   const m = MECHS[curIdx];
   document.getElementById('rxTitle').textContent = m.title;
   document.getElementById('rxSub').textContent = m.sub;
   document.getElementById('defText').textContent = m.defense;
+  drawnArrows = []; pendingSrc = null; hoverTarget = null;
+  if (mode === 'practice'){
+    tVal = 0; playing = false; dir = 1;
+    document.getElementById('playBtn').textContent = '▶ 반응 재생';
+    setMsg('출발점(원자 또는 결합)을 클릭한 뒤, 도착점을 클릭하세요.');
+  } else {
+    tVal = 0; playing = true; dir = 1;
+    document.getElementById('playBtn').textContent = '⏸ 일시정지';
+    setMsg('감상 모드: 슬라이더나 드래그로 2D ↔ 3D 반응 경로를 자유롭게 탐색하세요.');
+  }
+  const v = is3D ? m.view3d : m.view2d;
+  targetRX = v.rx; targetRY = v.ry; camAnim = true;
+  updateArrowBadge();
 }
+
+function updateArrowBadge(){
+  const m = MECHS[curIdx];
+  document.getElementById('arrowCount').textContent = `화살표 ${drawnArrows.length} / ${m.reqArrows.length}`;
+}
+
 buildTabs(); loadMech();
 
 function lerp(a, b, u){ return a + (b - a) * u; }
@@ -154,8 +201,19 @@ function proj(p, w, h){
   const z1 = p[0]*sy + p[2]*cy;
   const y2 = p[1]*cx - z1*sx;
   const z2 = p[1]*sx + z1*cx;
-  const persp = 14 / (14 - z2);
+  const persp = lerp(1.0, 14 / (14 - z2), dimBlend);
   return {x: w/2 + x1 * zoom * persp, y: h/2 - y2 * zoom * persp, z: z2, s: persp};
+}
+
+let hitNodes = []; // [{id, x, y, r, label}]
+function isAtomVisible(m, i){
+  if (showH) return true;
+  if (m.els[i] !== 'H') return true;
+  // Always keep reactive H (e.g. axial H6 in E2 or chiral H in SN2)
+  const key = 'a:' + i;
+  if (m.reqArrows.some(a => a.from === key || a.to === key)) return true;
+  if (m.bonds.some(b => (b[0]===i||b[1]===i) && b[3]!=='keep')) return true;
+  return false;
 }
 
 function drawScene(){
@@ -169,7 +227,6 @@ function drawScene(){
   const pts3 = sampleFrame(m, tVal);
   const pts2 = pts3.map(p => proj(p, w, h));
 
-  // Stage label
   const stIdx = tVal < 0.33 ? 0 : tVal < 0.72 ? 1 : 2;
   document.getElementById('stageLabel').textContent = m.stages[stIdx];
   document.getElementById('prog').value = Math.round(tVal * 1000);
@@ -180,31 +237,39 @@ function drawScene(){
     const o = m.orbital, p0 = pts3[o.atom];
     const drawLobe = (dirSign, alpha) => {
       const tip = [p0[0] + o.dir[0]*1.15*dirSign, p0[1] + o.dir[1]*1.15*dirSign, p0[2] + o.dir[2]*1.15*dirSign];
-      const a2 = pts2[o.atom], b2 = proj(tip, w, h);
+      const b2 = proj(tip, w, h);
       const grad = ctx.createRadialGradient(b2.x, b2.y, 2, b2.x, b2.y, 26*b2.s);
       grad.addColorStop(0, `rgba(2,132,199,${alpha})`);
       grad.addColorStop(1, 'rgba(2,132,199,0)');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(b2.x, b2.y, 26*b2.s, 0, Math.PI*2); ctx.fill();
     };
-    drawLobe(1, 0.38 * (1 - tVal));
-    if (o.both) drawLobe(-1, 0.38 * (1 - tVal));
+    drawLobe(1, 0.36 * (1 - tVal));
+    if (o.both) drawLobe(-1, 0.36 * (1 - tVal));
   }
 
-  // Sort bonds + atoms back-to-front
   const drawables = [];
-  for (const [a, b, ord, kind] of m.bonds){
-    if (!showH && (m.els[a] === 'H' || m.els[b] === 'H') && kind === 'keep') continue;
+  hitNodes = [];
+  m.bonds.forEach(([a, b, ord, kind], bi) => {
+    if (!isAtomVisible(m, a) || !isAtomVisible(m, b)) return;
     let alpha = 1, dashed = false, order = ord;
     if (kind === 'break'){ alpha = Math.max(0, 1 - tVal * 1.45); dashed = tVal > 0.2; }
-    else if (kind === 'form'){ alpha = Math.max(0.08, Math.min(1, (tVal - 0.15) * 1.3)); dashed = tVal < 0.7; }
-    else if (kind === 'double' && tVal > 0.45){ order = 2; }
-    if (alpha <= 0.03) continue;
-    drawables.push({type: 'bond', z: (pts2[a].z + pts2[b].z)/2, a, b, order, alpha, dashed});
-  }
+    else if (kind === 'form'){ alpha = mode==='practice' && tVal<0.05 ? 0 : Math.max(0.08, Math.min(1, (tVal - 0.15) * 1.3)); dashed = tVal < 0.7; }
+    else if (kind === 'single_to_double'){ order = tVal > 0.45 ? 2 : 1; }
+    else if (kind === 'double_to_single'){ order = tVal > 0.45 ? 1 : 2; }
+    if (alpha <= 0.03) return;
+    drawables.push({type: 'bond', z: (pts2[a].z + pts2[b].z)/2, a, b, bi, order, alpha, dashed});
+    if (tVal < 0.05){
+      hitNodes.push({id: 'b:' + bi, x: (pts2[a].x + pts2[b].x)/2, y: (pts2[a].y + pts2[b].y)/2, z: (pts2[a].z + pts2[b].z)/2, r: 14});
+    }
+  });
   for (let i = 0; i < pts2.length; i++){
-    if (!showH && m.els[i] === 'H' && !m.bonds.some(b => (b[0]===i||b[1]===i) && b[3]!=='keep')) continue;
+    if (!isAtomVisible(m, i)) continue;
     drawables.push({type: 'atom', z: pts2[i].z, i});
+    if (tVal < 0.05){
+      const el = m.els[i], st = ATOM_STYLE[el] || ATOM_STYLE.C;
+      hitNodes.push({id: 'a:' + i, x: pts2[i].x, y: pts2[i].y, z: pts2[i].z, r: Math.max(15, st.r * pts2[i].s)});
+    }
   }
   drawables.sort((x, y) => x.z - y.z);
 
@@ -212,10 +277,13 @@ function drawScene(){
   for (const d of drawables){
     if (d.type === 'bond'){
       const p1 = pts2[d.a], p2 = pts2[d.b];
+      const bid = 'b:' + d.bi;
+      const isSel = pendingSrc === bid || hoverTarget === bid;
       ctx.save();
       ctx.globalAlpha = d.alpha;
-      ctx.strokeStyle = d.dashed ? '#0284c7' : (isDark ? '#94a3b8' : '#475569');
-      ctx.lineWidth = (d.order === 3 ? 3 : 5) * ((p1.s + p2.s)/2);
+      ctx.strokeStyle = isSel ? '#f59e0b' : d.dashed ? '#0284c7' : (isDark ? '#94a3b8' : '#334155');
+      const baseW = lerp(2.8, 4.8, dimBlend);
+      ctx.lineWidth = (d.order === 3 ? baseW * 0.7 : baseW) * ((p1.s + p2.s)/2) + (isSel ? 2 : 0);
       ctx.lineCap = 'round';
       if (d.dashed) ctx.setLineDash([6, 6]);
       const dx = p2.x - p1.x, dy = p2.y - p1.y, L = Math.hypot(dx, dy) || 1;
@@ -223,7 +291,7 @@ function drawScene(){
       if (d.order === 1){
         ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       } else {
-        const off = d.order === 3 ? 5 : 4;
+        const off = d.order === 3 ? 4.5 : 3.8;
         for (const k of (d.order === 3 ? [-1,0,1] : [-1,1])){
           ctx.beginPath(); ctx.moveTo(p1.x+nx*off*k, p1.y+ny*off*k); ctx.lineTo(p2.x+nx*off*k, p2.y+ny*off*k); ctx.stroke();
         }
@@ -231,14 +299,31 @@ function drawScene(){
       ctx.restore();
     } else {
       const p = pts2[d.i], el = m.els[d.i], st = ATOM_STYLE[el] || ATOM_STYLE.C;
-      const r = st.r * p.s;
-      const grad = ctx.createRadialGradient(p.x - r*0.32, p.y - r*0.32, r*0.1, p.x, p.y, r);
-      grad.addColorStop(0, st.hi);
-      grad.addColorStop(1, st.col);
-      ctx.fillStyle = grad;
+      const aid = 'a:' + d.i;
+      const isSel = pendingSrc === aid || hoverTarget === aid;
+      const r3d = st.r * p.s;
+      const r = lerp(el === 'C' ? 5 : 11, r3d, dimBlend);
+      if (dimBlend > 0.15){
+        const grad = ctx.createRadialGradient(p.x - r*0.32, p.y - r*0.32, r*0.1, p.x, p.y, r);
+        grad.addColorStop(0, st.hi);
+        grad.addColorStop(1, st.col);
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = el === 'C' ? (isDark ? '#94a3b8' : '#334155') : st.col;
+      }
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
-      if (el !== 'C' || m.id === 'sn1' && d.i === 1){
-        ctx.fillStyle = st.text || '#fff';
+      if (isSel){
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, r + 3, 0, Math.PI*2); ctx.stroke();
+      }
+      if (el !== 'C' || (m.id === 'sn1' && d.i === 1)){
+        if (dimBlend <= 0.15){
+          ctx.fillStyle = isDark ? '#111827' : '#ffffff';
+          ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = st.col === '#cbd5e1' ? (isDark ? '#f1f5f9' : '#0f172a') : st.col;
+        } else {
+          ctx.fillStyle = st.text || '#fff';
+        }
         ctx.font = `700 ${Math.max(10, Math.round(r*0.72))}px sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(el, p.x, p.y + 0.5);
@@ -246,23 +331,31 @@ function drawScene(){
     }
   }
 
-  // 3D Curved Electron Arrows
-  if (showOrb && m.arrows && tVal < 0.72){
+  // Draw active electron-pushing arrows (user-drawn in practice, or all in watch mode)
+  const arrowsToDraw = mode === 'watch'
+    ? m.reqArrows.map(a => [a.from, a.to])
+    : drawnArrows.map(a => [a.from, a.to]);
+  if (arrowsToDraw.length && tVal < 0.72){
     const alpha = Math.min(1, (0.72 - tVal) * 2.5);
+    const getPt = key => {
+      if (key.startsWith('a:')) return pts2[+key.slice(2)];
+      const [a, b] = m.bonds[+key.slice(2)];
+      return {x: (pts2[a].x + pts2[b].x)/2, y: (pts2[a].y + pts2[b].y)/2};
+    };
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = '#0284c7';
     ctx.fillStyle = '#0284c7';
-    ctx.lineWidth = 2.6;
-    for (const [f, t] of m.arrows){
-      const p1 = pts2[f], p2 = pts2[t];
-      const mx = (p1.x + p2.x)/2, my = (p1.y + p2.y)/2 - 36;
+    ctx.lineWidth = 2.8;
+    for (const [f, t] of arrowsToDraw){
+      const p1 = getPt(f), p2 = getPt(t);
+      const mx = (p1.x + p2.x)/2, my = (p1.y + p2.y)/2 - 38;
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(mx, my, p2.x, p2.y); ctx.stroke();
       const ang = Math.atan2(p2.y - my, p2.x - mx);
       ctx.beginPath();
       ctx.moveTo(p2.x, p2.y);
-      ctx.lineTo(p2.x - 10*Math.cos(ang - 0.4), p2.y - 10*Math.sin(ang - 0.4));
-      ctx.lineTo(p2.x - 10*Math.cos(ang + 0.4), p2.y - 10*Math.sin(ang + 0.4));
+      ctx.lineTo(p2.x - 11*Math.cos(ang - 0.4), p2.y - 11*Math.sin(ang - 0.4));
+      ctx.lineTo(p2.x - 11*Math.cos(ang + 0.4), p2.y - 11*Math.sin(ang + 0.4));
       ctx.closePath(); ctx.fill();
     }
     ctx.restore();
@@ -273,38 +366,153 @@ let lastT = performance.now();
 function loop(now){
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
+  dimBlend += (targetDim - dimBlend) * Math.min(1, dt * 8);
+  if (camAnim){
+    rotX += (targetRX - rotX) * Math.min(1, dt * 7);
+    rotY += (targetRY - rotY) * Math.min(1, dt * 7);
+    if (Math.abs(targetRX - rotX) < 0.005 && Math.abs(targetRY - rotY) < 0.005) camAnim = false;
+  }
   if (playing){
-    tVal += dt * 0.28 * dir;
-    if (tVal >= 1){ tVal = 1; dir = -1; }
-    else if (tVal <= 0){ tVal = 0; dir = 1; }
+    tVal += dt * 0.34 * dir;
+    if (mode === 'practice'){
+      if (tVal >= 1){ tVal = 1; playing = false; document.getElementById('playBtn').textContent = '▶ 반응 재생'; }
+    } else {
+      if (tVal >= 1){ tVal = 1; dir = -1; }
+      else if (tVal <= 0){ tVal = 0; dir = 1; }
+    }
   }
   drawScene();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-// Controls & pointer drag
-document.getElementById('playBtn').addEventListener('click', e => {
-  playing = !playing;
-  e.target.textContent = playing ? '⏸ 일시정지' : '▶ 재생';
+function findHit(cx, cy){
+  let best = null, bestZ = -1e9;
+  for (const n of hitNodes){
+    if (Math.hypot(cx - n.x, cy - n.y) <= n.r + 4 && n.z > bestZ){
+      best = n.id; bestZ = n.z;
+    }
+  }
+  return best;
+}
+
+function handleNodeClick(id){
+  if (mode !== 'practice' || tVal > 0.05) return;
+  const m = MECHS[curIdx];
+  if (!pendingSrc){
+    pendingSrc = id;
+    setMsg('출발점을 선택했습니다. 이제 전자가 이동할 도착점을 클릭하세요.');
+    return;
+  }
+  if (pendingSrc === id){ pendingSrc = null; setMsg('선택을 취소했습니다.'); return; }
+  const from = pendingSrc, to = id;
+  pendingSrc = null;
+  if (drawnArrows.some(a => a.from === from && a.to === to)){
+    setMsg('이미 그린 화살표입니다.'); return;
+  }
+  const match = m.reqArrows.find(a => a.from === from && a.to === to);
+  if (!match){
+    setMsg('전자 이동 방향이 맞지 않습니다. (꼬리는 전자 풍부한 곳 → 머리는 친전자체/이탈기)', 'bad');
+    return;
+  }
+  drawnArrows.push({from, to});
+  updateArrowBadge();
+  if (drawnArrows.length === m.reqArrows.length){
+    setMsg('정답입니다! 3D 반응 애니메이션을 재생합니다.', 'ok');
+    tVal = 0; dir = 1; playing = true;
+    document.getElementById('playBtn').textContent = '⏸ 일시정지';
+  } else {
+    setMsg(`맞습니다! ${match.hint} (남은 화살표 ${m.reqArrows.length - drawnArrows.length}개)`, 'ok');
+  }
+}
+
+// Dimension toggle (2D <-> 3D)
+document.getElementById('btn2d').addEventListener('click', () => {
+  is3D = false; targetDim = 0.0;
+  document.getElementById('btn2d').setAttribute('aria-pressed', 'true');
+  document.getElementById('btn3d').setAttribute('aria-pressed', 'false');
+  const v = MECHS[curIdx].view2d; targetRX = v.rx; targetRY = v.ry; camAnim = true;
 });
-document.getElementById('resetViewBtn').addEventListener('click', () => { rotX = 0.28; rotY = -0.45; zoom = 62; });
+document.getElementById('btn3d').addEventListener('click', () => {
+  is3D = true; targetDim = 1.0;
+  document.getElementById('btn2d').setAttribute('aria-pressed', 'false');
+  document.getElementById('btn3d').setAttribute('aria-pressed', 'true');
+  const v = MECHS[curIdx].view3d; targetRX = v.rx; targetRY = v.ry; camAnim = true;
+});
+
+// Mode toggle (Practice <-> Watch)
+document.getElementById('modePractice').addEventListener('click', () => {
+  mode = 'practice';
+  document.getElementById('modePractice').setAttribute('aria-pressed', 'true');
+  document.getElementById('modeWatch').setAttribute('aria-pressed', 'false');
+  loadMech();
+});
+document.getElementById('modeWatch').addEventListener('click', () => {
+  mode = 'watch';
+  document.getElementById('modePractice').setAttribute('aria-pressed', 'false');
+  document.getElementById('modeWatch').setAttribute('aria-pressed', 'true');
+  loadMech();
+});
+
+document.getElementById('playBtn').addEventListener('click', () => {
+  const m = MECHS[curIdx];
+  if (mode === 'practice' && drawnArrows.length < m.reqArrows.length){
+    setMsg('먼저 화살표를 모두 그려야 반응을 재생할 수 있습니다! (바로 보려면 "바로 감상" 모드를 누르세요)', 'bad');
+    return;
+  }
+  if (tVal >= 0.99){ tVal = 0; dir = 1; playing = true; }
+  else playing = !playing;
+  document.getElementById('playBtn').textContent = playing ? '⏸ 일시정지' : '▶ 반응 재생';
+});
+document.getElementById('hintBtn').addEventListener('click', () => {
+  const m = MECHS[curIdx];
+  const next = m.reqArrows.find(a => !drawnArrows.some(d => d.from === a.from && d.to === a.to));
+  if (next) setMsg('💡 힌트: ' + next.hint);
+  else setMsg('이 단계의 화살표를 이미 모두 완성했습니다!', 'ok');
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  mode = 'practice';
+  document.getElementById('modePractice').setAttribute('aria-pressed', 'true');
+  document.getElementById('modeWatch').setAttribute('aria-pressed', 'false');
+  loadMech();
+});
 document.getElementById('orbBtn').addEventListener('click', e => { showOrb = !showOrb; e.target.setAttribute('aria-pressed', String(showOrb)); });
 document.getElementById('hBtn').addEventListener('click', e => { showH = !showH; e.target.setAttribute('aria-pressed', String(showH)); });
 document.getElementById('prog').addEventListener('input', e => {
+  if (mode === 'practice' && drawnArrows.length < MECHS[curIdx].reqArrows.length) return;
   playing = false;
-  document.getElementById('playBtn').textContent = '▶ 재생';
+  document.getElementById('playBtn').textContent = '▶ 반응 재생';
   tVal = +e.target.value / 1000;
 });
 
 let drag = null;
-cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, rx: rotX, ry: rotY}; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => {
-  if (!drag) return;
-  rotY = drag.ry + (e.clientX - drag.x) * 0.01;
-  rotX = Math.max(-1.4, Math.min(1.4, drag.rx + (e.clientY - drag.y) * 0.01));
+cv.addEventListener('pointerdown', e => {
+  const rect = cv.getBoundingClientRect();
+  drag = {x: e.clientX, y: e.clientY, rx: rotX, ry: rotY, moved: false, cx: e.clientX - rect.left, cy: e.clientY - rect.top};
+  cv.setPointerCapture(e.pointerId);
 });
-cv.addEventListener('pointerup', () => drag = null);
+cv.addEventListener('pointermove', e => {
+  const rect = cv.getBoundingClientRect();
+  const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+  if (!drag){
+    hoverTarget = tVal < 0.05 ? findHit(cx, cy) : null;
+    cv.style.cursor = hoverTarget ? 'pointer' : 'grab';
+    return;
+  }
+  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5){
+    drag.moved = true; camAnim = false;
+    rotY = drag.ry + (e.clientX - drag.x) * 0.01;
+    rotX = Math.max(-1.4, Math.min(1.4, drag.rx + (e.clientY - drag.y) * 0.01));
+  }
+});
+cv.addEventListener('pointerup', e => {
+  if (drag && !drag.moved){
+    const hit = findHit(drag.cx, drag.cy);
+    if (hit) handleNodeClick(hit);
+    else { pendingSrc = null; }
+  }
+  drag = null;
+});
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(28, Math.min(120, zoom - e.deltaY * 0.05)); }, {passive: false});
 </script>
 </body>
