@@ -754,10 +754,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
           <h3>이 단계에서 일어난 일</h3>
           <p id="explainText"></p>
           <div class="prod" id="prodBox" hidden>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-              <h4 style="margin:0">생성된 화합물</h4>
-              <button type="button" class="btn" id="prodReplayBtn" style="padding:4px 10px;font-size:.78rem">▶ 반응 애니메이션 재생</button>
-            </div>
+            <h4>생성된 화합물</h4>
             <div class="canvas"><svg id="prodSvg" role="img" aria-label="이 단계의 결과 구조식"></svg></div>
             <p class="pnote" id="prodNote"></p>
           </div>
@@ -4651,8 +4648,7 @@ function load(){
 function srcFull(st,id){const cap=Math.max(1,st.arrows.filter(a=>a.half&&a.from===id).length);return (usedSrc.get(id)||0)>=cap}
 function updCount(){const n=REACTIONS[ri].steps[si].arrows.length;$('count').textContent=`화살표 ${done.size} / ${n}`}
 
-let prodAnimToken=0;
-function showProduct(forceAnim=true){
+function showProduct(){
   const box=$('prodBox'),R=REACTIONS[ri],st=R.steps[si],p=PROD[R.id+'#'+(si+1)];
   if(!p){box.hidden=true;return}
   const P={};for(const k in st.atoms)if(!(p.rm||[]).includes(k))P[k]=Object.assign({},st.atoms[k]);
@@ -4660,84 +4656,10 @@ function showProduct(forceAnim=true){
   const rmB=(p.bonds&&p.bonds.rm)||[],B={};
   st.bonds.forEach(([id,a,b,o,s])=>{if(!rmB.includes(id)&&P[a]&&P[b])B[id]={a,b,o,s}});
   ((p.bonds&&p.bonds.set)||[]).forEach(([id,a,b,o,s])=>{B[id]={a,b,o,s}});
-  const boxOf=obj=>{const xs=Object.values(obj).map(a=>a.x),ys=Object.values(obj).map(a=>a.y);return [Math.min(...xs)-55,Math.min(...ys)-45,Math.max(...xs)+55,Math.max(...ys)+40];};
-  const sb=boxOf(st.atoms),eb=boxOf(P);
-  const ps=$('prodSvg');
-  $('prodNote').textContent=(p.note||'')+' · 방금 그린 화살표를 그대로 적용한 구조입니다. 화살표에 없는 양성자 이동은 반영하지 않았습니다.';
-  box.hidden=false;
-  const replayBtn=$('prodReplayBtn');
-  if(replayBtn&&!replayBtn._bound){replayBtn._bound=true;replayBtn.addEventListener('click',()=>showProduct(true));}
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!forceAnim||reduce){
-    ps.setAttribute('viewBox',`${eb[0]} ${eb[1]} ${eb[2]-eb[0]} ${eb[3]-eb[1]}`);
-    ps.innerHTML=molMarkup(P,B);
-    return;
-  }
-  const token=++prodAnimToken;
-  const startBonds={};st.bonds.forEach(([id,a,b,o,s])=>{startBonds[id]={a,b,o,s}});
-  const arrowPaths=drawn.map(([f,t])=>{try{return arrowD(f,t)}catch(_){return ''}}).filter(Boolean);
-  const defsHtml=`<defs><marker id="pah" viewBox="0 0 10 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,4 L0,7 z" fill="#0284c7"/></marker></defs>`;
-  const lerp=(a,b,u)=>a+(b-a)*u;
-  const ease=u=>u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
-  const T_ARROW=360,T_MORPH=700,T_TOT=T_ARROW+T_MORPH;
-  const t0=performance.now();
-  function frame(now){
-    if(token!==prodAnimToken)return;
-    const dt=now-t0;
-    if(dt>=T_TOT){
-      ps.setAttribute('viewBox',`${eb[0]} ${eb[1]} ${eb[2]-eb[0]} ${eb[3]-eb[1]}`);
-      ps.innerHTML=molMarkup(P,B);
-      return;
-    }
-    const u=dt<T_ARROW?0:ease((dt-T_ARROW)/T_MORPH);
-    const vx0=lerp(sb[0],eb[0],u),vy0=lerp(sb[1],eb[1],u),vx1=lerp(sb[2],eb[2],u),vy1=lerp(sb[3],eb[3],u);
-    ps.setAttribute('viewBox',`${vx0} ${vy0} ${vx1-vx0} ${vy1-vy0}`);
-    const curA={};
-    for(const k in st.atoms){
-      const sA=st.atoms[k];
-      if(P[k]){
-        const eA=P[k];
-        curA[k]=Object.assign({},u<0.5?sA:eA,{x:lerp(sA.x,eA.x,u),y:lerp(sA.y,eA.y,u)});
-      }
-    }
-    for(const k in P){if(!curA[k])curA[k]=Object.assign({},P[k]);}
-    const keepB={};
-    for(const id in B){if(startBonds[id])keepB[id]=Object.assign({},u<0.5?startBonds[id]:B[id]);}
-    let svgOut=defsHtml+molMarkup(curA,keepB);
-    // Fade in newly formed bonds
-    for(const id in B){
-      if(!startBonds[id]&&curA[B[id].a]&&curA[B[id].b]){
-        const subB={};subB[id]=B[id];
-        svgOut+=`<g opacity="${u.toFixed(2)}">${molMarkup(curA,subB).replace(/<g class="atoms">[\s\S]*/,'')}</g>`;
-      }
-    }
-    // Fade out broken bonds & removed atoms
-    if(u<0.98){
-      const fadeA={};
-      for(const k in st.atoms){if(!P[k])fadeA[k]=Object.assign({},st.atoms[k],{x:st.atoms[k].x+u*16,y:st.atoms[k].y-u*12});else fadeA[k]=curA[k];}
-      const fadeB={};
-      for(const id in startBonds){if(!B[id]&&fadeA[startBonds[id].a]&&fadeA[startBonds[id].b])fadeB[id]=startBonds[id];}
-      if(Object.keys(fadeB).length||Object.keys(fadeA).some(k=>!P[k])){
-        const rmOnly={};for(const k in st.atoms)if(!P[k])rmOnly[k]=fadeA[k];
-        let fHtml=molMarkup(fadeA,fadeB);
-        if(!Object.keys(fadeB).length)fHtml=molMarkup(rmOnly,{});
-        svgOut+=`<g opacity="${(1-u).toFixed(2)}">${fHtml}</g>`;
-      }
-    }
-    // Electron arrow pulse during phase 1 & fade in phase 2
-    const arrOp=dt<T_ARROW?1:Math.max(0,1-u*2.4);
-    if(arrOp>0.02&&arrowPaths.length){
-      const dashProg=Math.min(1,dt/T_ARROW);
-      svgOut+=`<g opacity="${arrOp.toFixed(2)}">`;
-      for(const d of arrowPaths){
-        svgOut+=`<path d="${d}" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" marker-end="url(#pah)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${((1-dashProg)*100).toFixed(1)}"/>`;
-      }
-      svgOut+=`</g>`;
-    }
-    ps.innerHTML=svgOut;
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  const xs=Object.values(P).map(a=>a.x),ys=Object.values(P).map(a=>a.y);
+  const x0=Math.min(...xs)-55,x1=Math.max(...xs)+55,y0=Math.min(...ys)-45,y1=Math.max(...ys)+40;
+  const ps=$('prodSvg');ps.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);
+  ps.innerHTML=molMarkup(P,B);$('prodNote').textContent=(p.note||'')+' · 방금 그린 화살표를 그대로 적용한 구조입니다. 화살표에 없는 양성자 이동은 반영하지 않았습니다.';box.hidden=false;
 }
 let clozeOn=true;
 function shuffled(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
