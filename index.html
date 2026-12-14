@@ -737,6 +737,23 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
           <div class="canvas-scroll">
             <div class="canvas" id="canvasBox"><svg id="svg" role="img" aria-label="반응 구조식. 원자와 결합을 눌러 화살표를 그립니다."></svg></div>
           </div>
+          <div class="p3d-wrap" id="panel3d" style="margin-top:10px;border:1px solid #1e293b;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#131c31 0%,#090d16 80%);color:#f8fafc">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid #1e293b;font-size:.8rem">
+              <span style="font-weight:700;color:#facc15">🧊 3D 입체 뷰 (드래그 회전 · 스크롤 줌)</span>
+              <div style="display:flex;gap:6px;align-items:center">
+                <button type="button" class="btn" id="p3dPlay" style="padding:3px 9px;font-size:.76rem;background:#0284c7;color:#fff;border-color:#0284c7">▶ 3D 재생</button>
+                <button type="button" class="btn" id="p3dToggle" style="padding:3px 9px;font-size:.76rem">접기</button>
+              </div>
+            </div>
+            <div id="p3dBody">
+              <canvas id="cv3d" style="display:block;width:100%;height:260px;cursor:grab;touch-action:none"></canvas>
+              <div style="display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid #1e293b;font-size:.76rem;color:#94a3b8">
+                <span>진행도</span>
+                <input type="range" id="p3dProg" min="0" max="1000" value="0" style="flex:1;accent-color:#facc15">
+                <span id="p3dPct" style="min-width:34px;text-align:right">0%</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="bar">
@@ -783,6 +800,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
   </main>
 </div>
 
+<script src="mech3d_data.js"></script>
 <script>
 const a=(l,x,y,q,lp)=>({l,x,y,q,lp});
 const RX=[];
@@ -7339,6 +7357,123 @@ initResponsiveUI();
 buildTabs();
 load();
 
+</script>
+<script>
+(function(){
+  const cv = document.getElementById('cv3d');
+  if (!cv || !window.MECH3D_DB) return;
+  const ctx = cv.getContext('2d');
+  let cur = null, tVal = 0, playing = false, dir = 1, rotX = 0.28, rotY = -0.45, zoom = 48, collapsed = false;
+  const STYLE = {
+    C:{r:12,col:'#475569',hi:'#94a3b8'},H:{r:8,col:'#cbd5e1',hi:'#fff',text:'#0f172a'},
+    O:{r:14,col:'#dc2626',hi:'#fca5a5'},N:{r:14,col:'#2563eb',hi:'#93c5fd'},
+    P:{r:16,col:'#d97706',hi:'#fde68a'},Br:{r:18,col:'#991b1b',hi:'#f87171'},
+    Cl:{r:16,col:'#16a34a',hi:'#86efac'},Pd:{r:18,col:'#0284c7',hi:'#7dd3fc'}
+  };
+  const stFor = el => { const b = el.replace(/[₀-₉0-9⁺⁻+-•]/g,''); return STYLE[b] || (b.startsWith('O')||b.startsWith('HO')||b.startsWith('MeO')||b.startsWith('EtO')||b.startsWith('BzO')?STYLE.O:b.startsWith('N')?STYLE.N:{r:b.length>1?16:12,col:'#334155',hi:'#94a3b8'}); };
+  const lerp = (a,b,u) => a + (b - a) * u;
+  function sample(m, t){
+    const seg = t < 0.5 ? 0 : 1, u = t < 0.5 ? t*2 : (t-0.5)*2, eu = u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+    return m.frames[seg].map((p,i)=>[lerp(p[0],m.frames[seg+1][i][0],eu),lerp(p[1],m.frames[seg+1][i][1],eu),lerp(p[2],m.frames[seg+1][i][2],eu)]);
+  }
+  function proj(p,w,h){
+    const cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
+    const x1=p[0]*cy-p[2]*sy, z1=p[0]*sy+p[2]*cy, y2=p[1]*cx-z1*sx, z2=p[1]*sx+z1*cx, s=14/(14-z2);
+    return {x:w/2+x1*zoom*s, y:h/2-y2*zoom*s, z:z2, s};
+  }
+  function draw(){
+    if (collapsed || !cur) return;
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== w*dpr || cv.height !== h*dpr){ cv.width = w*dpr; cv.height = h*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    const pts3 = sample(cur, tVal), pts2 = pts3.map(p=>proj(p,w,h));
+    document.getElementById('p3dProg').value = Math.round(tVal*1000);
+    document.getElementById('p3dPct').textContent = Math.round(tVal*100)+'%';
+    const dr = [];
+    cur.bonds.forEach(([a,b,ord,kind])=>{
+      let al = 1, da = false, o = ord;
+      if (kind==='break'){ al = Math.max(0, 1 - tVal*1.45); da = tVal>0.2; }
+      else if (kind==='form'){ al = Math.max(0.08, Math.min(1, (tVal-0.15)*1.3)); da = tVal<0.7; }
+      else if (kind==='single_to_double') o = tVal>0.45?2:1;
+      else if (kind==='double_to_single') o = tVal>0.45?1:2;
+      if (al > 0.03) dr.push({t:'b', z:(pts2[a].z+pts2[b].z)/2, a, b, o, al, da, kind});
+    });
+    for (let i=0;i<pts2.length;i++) dr.push({t:'a', z:pts2[i].z, i});
+    dr.sort((x,y)=>x.z-y.z);
+    for (const d of dr){
+      if (d.t==='b'){
+        const p1=pts2[d.a], p2=pts2[d.b];
+        ctx.save(); ctx.globalAlpha=d.al;
+        ctx.strokeStyle = ((d.kind==='form'||d.kind==='single_to_double')&&tVal>0.55)||d.da ? '#facc15' : '#e2e8f0';
+        ctx.lineWidth = (d.o===3?3:4.2)*((p1.s+p2.s)/2); ctx.lineCap='round';
+        if (d.da) ctx.setLineDash([5,5]);
+        const dx=p2.x-p1.x, dy=p2.y-p1.y, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+        if (d.o===1){ ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke(); }
+        else { const off=d.o===3?4:3.5; for(const k of (d.o===3?[-1,0,1]:[-1,1])){ ctx.beginPath(); ctx.moveTo(p1.x+nx*off*k,p1.y+ny*off*k); ctx.lineTo(p2.x+nx*off*k,p2.y+ny*off*k); ctx.stroke(); } }
+        ctx.restore();
+      } else {
+        const p=pts2[d.i], el=(tVal>=0.5&&cur.elsP)?cur.elsP[d.i]:cur.els[d.i], st=stFor(el), r=st.r*p.s;
+        const g=ctx.createRadialGradient(p.x-r*0.3,p.y-r*0.3,r*0.1,p.x,p.y,r);
+        g.addColorStop(0,st.hi); g.addColorStop(1,st.col); ctx.fillStyle=g;
+        ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+        if (el!=='C'){
+          ctx.fillStyle=st.text||'#fff'; ctx.font=`700 ${Math.max(8,Math.round(r*0.65))}px sans-serif`;
+          ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(el.replace(/[⁺⁻]/g,''),p.x,p.y+0.5);
+        }
+      }
+    }
+    if (cur.reqArrows && tVal < 0.72){
+      const al = Math.min(1,(0.72-tVal)*2.5), gp = k => k.startsWith('a:')?pts2[+k.slice(2)]:{x:(pts2[cur.bonds[+k.slice(2)][0]].x+pts2[cur.bonds[+k.slice(2)][1]].x)/2,y:(pts2[cur.bonds[+k.slice(2)][0]].y+pts2[cur.bonds[+k.slice(2)][1]].y)/2};
+      ctx.save(); ctx.globalAlpha=al; ctx.strokeStyle='#facc15'; ctx.fillStyle='#facc15'; ctx.lineWidth=2.2;
+      const du=Math.min(1,Math.max(0,tVal/0.48));
+      for (const {from,to} of cur.reqArrows){
+        const p1=gp(from), p2=gp(to), mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2-28;
+        ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.quadraticCurveTo(mx,my,p2.x,p2.y); ctx.stroke();
+        const ang=Math.atan2(p2.y-my,p2.x-mx);
+        ctx.beginPath(); ctx.moveTo(p2.x,p2.y); ctx.lineTo(p2.x-9*Math.cos(ang-0.4),p2.y-9*Math.sin(ang-0.4)); ctx.lineTo(p2.x-9*Math.cos(ang+0.4),p2.y-9*Math.sin(ang+0.4)); ctx.closePath(); ctx.fill();
+        if (tVal>0.01 && tVal<0.55){
+          const u=du, inv=1-u, ex=inv*inv*p1.x+2*inv*u*mx+u*u*p2.x, ey=inv*inv*p1.y+2*inv*u*my+u*u*p2.y;
+          ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.arc(ex,ey,3,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#facc15';
+        }
+      }
+      ctx.restore();
+    }
+  }
+  window.sync3DView = function(autoPlay){
+    if (typeof REACTIONS==='undefined' || typeof ri==='undefined' || typeof si==='undefined') return;
+    const key = REACTIONS[ri].id + '#' + (si + 1);
+    cur = window.MECH3D_DB[key] || null;
+    document.getElementById('panel3d').hidden = !cur;
+    if (!cur) return;
+    tVal = 0; dir = 1; playing = !!autoPlay;
+    document.getElementById('p3dPlay').textContent = playing ? '⏸ 일시정지' : '▶ 3D 재생';
+  };
+  let lastT = performance.now();
+  function loop(now){
+    const dt = Math.min(0.05,(now-lastT)/1000); lastT = now;
+    if (playing && cur){
+      tVal += dt*0.35*dir;
+      if (tVal>=1){ tVal=1; playing=false; document.getElementById('p3dPlay').textContent='▶ 3D 재생'; }
+    }
+    draw(); requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  document.getElementById('p3dPlay').addEventListener('click',()=>{ if(tVal>=0.99){tVal=0;playing=true;}else playing=!playing; document.getElementById('p3dPlay').textContent=playing?'⏸ 일시정지':'▶ 3D 재생'; });
+  document.getElementById('p3dToggle').addEventListener('click',e=>{ collapsed=!collapsed; document.getElementById('p3dBody').hidden=collapsed; e.target.textContent=collapsed?'펼치기':'접기'; });
+  document.getElementById('p3dProg').addEventListener('input',e=>{ playing=false; document.getElementById('p3dPlay').textContent='▶ 3D 재생'; tVal=+e.target.value/1000; });
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,rx:rotX,ry:rotY}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',e=>{ if(!drag)return; rotY=drag.ry+(e.clientX-drag.x)*0.01; rotX=Math.max(-1.4,Math.min(1.4,drag.rx+(e.clientY-drag.y)*0.01)); });
+  cv.addEventListener('pointerup',()=>drag=null);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); zoom=Math.max(22,Math.min(100,zoom-e.deltaY*0.04)); },{passive:false});
+  // Hook into load() and showProduct()
+  const origLoad = window.load;
+  if (typeof origLoad === 'function'){ window.load = function(){ origLoad.apply(this, arguments); window.sync3DView(false); }; }
+  const origShowProd = window.showProduct;
+  if (typeof origShowProd === 'function'){ window.showProduct = function(){ origShowProd.apply(this, arguments); window.sync3DView(true); }; }
+  window.sync3DView(false);
+})();
 </script>
 </body>
 </html>
