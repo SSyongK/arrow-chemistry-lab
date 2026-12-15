@@ -5131,7 +5131,7 @@ function buildTabs(){
   }));
   renderSidebarList();
   updateRxHeader();
-  $('schemeCap').textContent=showName(ri)?'전체 반응 · '+REACTIONS[ri].name:'전체 반응 · 반응 이름은 가렸습니다';
+  $('schemeCap').textContent=(localStorage.getItem('arrowlab.lang')==='en')?(showName(ri)?'Overall Reaction · '+REACTIONS[ri].name:'Overall Reaction · Name hidden'):(showName(ri)?'전체 반응 · '+REACTIONS[ri].name:'전체 반응 · 반응 이름은 가렸습니다');
   if($('schemeCard')&&$('schemeCard').open)renderScheme($('scheme'),REACTIONS[ri].id);
   renderQuiz();
 }
@@ -7579,6 +7579,29 @@ load();
       if (!r._ko) r._ko = { name: r.name, sub: r.sub, steps: r.steps.map(st => ({ name: st.name, prompt: st.prompt, done: st.done, hints: st.arrows.map(a => a.hint) })) };
     }
   }
+
+  const COND_EN = {
+    "초원자가 I(V) 시약, CH₂Cl₂, rt": "Hypervalent I(V) reagent, CH₂Cl₂, rt",
+    "Pd(PPh₃)₄, toluene, Δ (R–R′ 사슬로 연결된 분자 내 반응)": "Pd(PPh₃)₄, toluene, Δ (intramolecular tethered R–R′)",
+    "Pd₂(dba)₃, THF (0.005 M), 40 °C, −CO₂ (L = 거대 고리 사슬)": "Pd₂(dba)₃, THF (0.005 M), 40 °C, −CO₂ (L = macrocyclic chain)",
+    "초원자가 I(V) 시약, pyridine, CH₂Cl₂": "Hypervalent I(V) reagent, pyridine, CH₂Cl₂",
+    "티아졸륨 염 (20 mol%), DBU": "Thiazolium salt (20 mol%), DBU",
+    "NH₂NH₂·H₂O, KOH, 다이에틸렌 글리콜, 200 °C": "NH₂NH₂·H₂O, KOH, diethylene glycol, 200 °C",
+    "염기": "Base",
+    "AcOH, 가열": "AcOH, Δ",
+    "Pd(0), 염기 (Et₃N / Ag⁺)": "Pd(0), Base (Et₃N / Ag⁺)",
+    "Pd(0), 염기 (Et₃N / Ag₂CO₃)": "Pd(0), Base (Et₃N / Ag₂CO₃)",
+    "Pd(0), P(t-Bu)₃ (염기 없음)": "Pd(0), P(t-Bu)₃ (base-free)",
+    "Pd(0) (내부 염기 PhO⁻)": "Pd(0) (internal base PhO⁻)",
+    "Δ (열적 [4+2] 고리화)": "Δ (Thermal [4+2] cycloaddition)",
+    "THF, r.t. (Endo 선택)": "THF, r.t. (Endo-selective)"
+  };
+  if (typeof SCHEME !== 'undefined') {
+    for (const k in SCHEME) {
+      if (SCHEME[k] && SCHEME[k]._koC === undefined) SCHEME[k]._koC = SCHEME[k].c || '';
+    }
+  }
+
   if (typeof PROD !== 'undefined') {
     for (const k in PROD) {
       if (PROD[k] && PROD[k]._koNote === undefined) PROD[k]._koNote = PROD[k].note || '';
@@ -7602,6 +7625,12 @@ load();
 
   function swapDataLang() {
     const en = lang === 'en';
+    if (typeof SCHEME !== 'undefined') {
+      for (const k in SCHEME) {
+        const s = SCHEME[k];
+        if (s && s._koC !== undefined) s.c = en ? (COND_EN[s._koC] || s._koC) : s._koC;
+      }
+    }
     if (typeof REACTIONS !== 'undefined' && window.RX_EN) {
       for (const r of REACTIONS) {
         const src = en ? window.RX_EN[r.id] : r._ko;
