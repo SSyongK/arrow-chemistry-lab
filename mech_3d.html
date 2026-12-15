@@ -573,21 +573,24 @@ function findHit(cx, cy){
 
 function handleNodeClick(id){
   if (mode !== 'practice' || tVal > 0.05) return;
-  const m = curSt();
-  if (!pendingSrc){ pendingSrc = id; setMsg('출발점을 선택했습니다. 이제 전자가 이동할 도착점을 클릭하세요.'); return; }
-  if (pendingSrc === id){ pendingSrc = null; setMsg('선택을 취소했습니다.'); return; }
+  const r = curRx(), m = curSt(), en = lang === 'en';
+  if (!pendingSrc){ pendingSrc = id; setMsg(en ? 'Source selected. Now click the target.' : '출발점을 선택했습니다. 이제 전자가 이동할 도착점을 클릭하세요.'); return; }
+  if (pendingSrc === id){ pendingSrc = null; setMsg(en ? 'Selection cleared.' : '선택을 취소했습니다.'); return; }
   const from = pendingSrc, to = id; pendingSrc = null;
-  if (drawnArrows.some(a => a.from === from && a.to === to)){ setMsg('이미 그린 화살표입니다.'); return; }
+  if (drawnArrows.some(a => a.from === from && a.to === to)){ setMsg(en ? 'You already drew that arrow.' : '이미 그린 화살표입니다.'); return; }
   const match = m.reqArrows.find(a => a.from === from && a.to === to);
-  if (!match){ setMsg('전자 이동 방향이 맞지 않습니다. (꼬리는 전자 풍부한 곳 → 머리는 친전자체/이탈기)', 'bad'); return; }
+  if (!match){ setMsg(en ? 'Invalid electron flow (tail = electron-rich, head = electrophile/LG).' : '전자 이동 방향이 맞지 않습니다. (꼬리는 전자 풍부한 곳 → 머리는 친전자체/이탈기)', 'bad'); return; }
   drawnArrows.push({from, to});
-  document.getElementById('arrowCount').textContent = `${lang==='en'?'Arrows':'화살표'} ${drawnArrows.length} / ${m.reqArrows.length}`;
+  document.getElementById('arrowCount').textContent = `${en?'Arrows':'화살표'} ${drawnArrows.length} / ${m.reqArrows.length}`;
+  const ai = m.reqArrows.indexOf(match);
+  const hintTxt = (en && r.id.startsWith('n-') && window.RX_EN && window.RX_EN[r.id.slice(2)]) ? (window.RX_EN[r.id.slice(2)].steps[curStepIdx].hints[ai] || match.hint) : match.hint;
   if (drawnArrows.length === m.reqArrows.length){
-    setMsg('정답입니다! 반응 애니메이션을 재생합니다.', 'ok');
+    setMsg(en ? 'Correct! Playing reaction animation.' : '정답입니다! 반응 애니메이션을 재생합니다.', 'ok');
     tVal = 0; dir = 1; playing = true;
-    document.getElementById('playBtn').textContent = '⏸ 일시정지';
+    document.getElementById('playBtn').textContent = en ? '⏸ Pause' : '⏸ 일시정지';
   } else {
-    setMsg(`맞습니다! ${match.hint} (남은 화살표 ${m.reqArrows.length - drawnArrows.length}개)`, 'ok');
+    const rem = m.reqArrows.length - drawnArrows.length;
+    setMsg(en ? `Correct! ${hintTxt} (${rem} arrow(s) left)` : `맞습니다! ${match.hint} (남은 화살표 ${rem}개)`, 'ok');
   }
 }
 

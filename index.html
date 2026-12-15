@@ -7505,7 +7505,7 @@ load();
     document.getElementById('panel3d').hidden = !cur;
     if (!cur) return;
     solved3d = !!autoPlay; tVal = 0; dir = 1; playing = !!autoPlay;
-    document.getElementById('p3dPlay').textContent = playing ? '⏸ 일시정지' : '▶ 3D 재생';
+    document.getElementById('p3dPlay').textContent=(localStorage.getItem('arrowlab.lang')==='en')?(playing?'⏸ Pause':'▶ Play 3D'):(playing?'⏸ 일시정지':'▶ 3D 재생');
   };
   let lastT = performance.now();
   function loop(now){
@@ -7517,7 +7517,7 @@ load();
     draw(); requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  document.getElementById('p3dPlay').addEventListener('click',()=>{ if(tVal>=0.99){tVal=0;playing=true;}else playing=!playing; document.getElementById('p3dPlay').textContent=playing?'⏸ 일시정지':'▶ 3D 재생'; });
+  document.getElementById('p3dPlay').addEventListener('click',()=>{ if(tVal>=0.99){tVal=0;playing=true;}else playing=!playing; document.getElementById('p3dPlay').textContent=(localStorage.getItem('arrowlab.lang')==='en')?(playing?'⏸ Pause':'▶ Play 3D'):(playing?'⏸ 일시정지':'▶ 3D 재생'); });
   document.getElementById('p3dToggle').addEventListener('click',e=>{ collapsed=!collapsed; document.getElementById('p3dBody').hidden=collapsed; e.target.textContent=collapsed?'펼치기':'접기'; });
   document.getElementById('p3dProg').addEventListener('input',e=>{ playing=false; document.getElementById('p3dPlay').textContent='▶ 3D 재생'; tVal=+e.target.value/1000; });
   let drag=null;
@@ -7526,6 +7526,39 @@ load();
   cv.addEventListener('pointerup',()=>drag=null);
   cv.addEventListener('wheel',e=>{ e.preventDefault(); zoom=Math.max(22,Math.min(100,zoom-e.deltaY*0.04)); },{passive:false});
   // Hook into load() and showProduct()
+  const origSetMsg = window.setMsg;
+  if (typeof origSetMsg === 'function') {
+    window.setMsg = function(t, k) {
+      if (lang === 'en' && typeof t === 'string') {
+        t = t
+          .replace('출발점부터 눌러 보세요.', 'Click an electron source (atom or bond) first.')
+          .replace('이미 그린 화살표입니다.', 'You already drew that arrow.')
+          .replace('이 결합의 전자쌍은 이미 옮겼습니다. 다른 출발점을 고르세요.', 'This bond’s electron pair has already moved. Pick another source.')
+          .replace('앞에서 고른 대칭 경로(또는 고리 방향)와 다른 쪽이 섞였습니다. 같은 쪽으로 이어서 그려 보세요.', 'Mixed symmetric pathways. Continue on the same side.')
+          .replace(/^맞습니다\.\s*/, 'Correct! ')
+          .replace(/\s*이 단계의 화살표를 모두 그렸습니다\./, ' All arrows for this step are complete!')
+          .replace(/\s*남은 화살표 (\d+)개\./, ' $1 arrow(s) remaining.')
+          .replace('출발점은 맞습니다. 전자가 도착하는 곳을 다시 생각해 보세요.', 'Source is correct. Re-check where the electrons should go.')
+          .replace('출발점을 골랐습니다. 이제 전자가 도착할 곳을 탭하세요.', 'Source selected. Now click the target.')
+          .replace('깜박이는 곳이 출발점입니다. 힌트를 한 번 더 누르면 도착점도 표시합니다.', 'The blinking site is the source. Click Hint again to see the target.')
+          .replace('깜박이는 두 곳을 이어 보세요. 출발점에서 도착점으로 그립니다.', 'Connect the two blinking sites from source to target.')
+          .replace('정답입니다. 반응 이름이 공개되었습니다.', 'Correct! Reaction name revealed.')
+          .replace('전자가 있는 출발점부터 골라 보세요.', 'Start from an electron-rich source.')
+          .replace('이 반응에서는 맞지 않는 이동입니다. 출발점과 도착점을 다시 확인해 보세요.', 'Not a valid electron flow here. Re-check source and target.');
+      }
+      return origSetMsg.call(this, t, k);
+    };
+  }
+  const origShowProduct = window.showProduct;
+  if (typeof origShowProduct === 'function') {
+    window.showProduct = function() {
+      origShowProduct.apply(this, arguments);
+      if (lang === 'en') {
+        const pn = document.getElementById('prodNote');
+        if (pn) pn.textContent = pn.textContent.replace(' · 방금 그린 화살표를 그대로 적용한 구조입니다. 화살표에 없는 양성자 이동은 반영하지 않았습니다.', ' · Structure after applying your arrows (implicit proton transfers omitted).');
+      }
+    };
+  }
   const origLoad = window.load;
   if (typeof origLoad === 'function'){ window.load = function(){ origLoad.apply(this, arguments); window.sync3DView(false); }; }
   const origShowProd = window.showProduct;
@@ -7617,6 +7650,14 @@ load();
     fBtns.forEach((b,i)=>{ if(fEn[i]) b.textContent = en ? fEn[i] : fKo[i]; });
     const p3Title = document.querySelector('#panel3d span');
     if (p3Title) p3Title.textContent = en ? '🧊 3D View (Drag to rotate · Scroll to zoom)' : '🧊 3D 입체 뷰 (드래그 회전 · 스크롤 줌)';
+    const rb = document.getElementById('randBtn'), sb = document.getElementById('scopeBtn');
+    if (rb) rb.textContent = en ? '🎲 Random' : '🎲 랜덤';
+    if (sb && typeof scopeGroup !== 'undefined') sb.textContent = en ? ('Scope: ' + (scopeGroup ? 'This Category' : 'All in Section')) : ('랜덤 범위: ' + (scopeGroup ? '현재 분류' : '이 묶음 전체'));
+    const stBarSpan = document.querySelector('.stage-bar span');
+    if (stBarSpan) stBarSpan.textContent = en ? 'Drag or click source → target · Shortcuts: H(Hint) R(Reset) ←/→' : '드래그 또는 출발점→도착점 탭 · 단축키 H(힌트) R(다시) ←/→';
+    const p3p = document.getElementById('p3dPlay'), p3t = document.getElementById('p3dToggle');
+    if (p3p && en && p3p.textContent.includes('3D 재생')) p3p.textContent = '▶ Play 3D';
+    if (p3t) p3t.textContent = en ? (document.getElementById('p3dBody').hidden ? 'Show' : 'Hide') : (document.getElementById('p3dBody').hidden ? '펼치기' : '접기');
     const prev = document.getElementById('prevBtn'), hint = document.getElementById('hintBtn'), rst = document.getElementById('resetBtn'), nxt = document.getElementById('nextBtn');
     if (prev) prev.textContent = en ? '← Prev' : '← 이전';
     if (hint) hint.textContent = en ? 'Hint' : '힌트';
