@@ -7157,7 +7157,7 @@ function updateRxHeader() {
   if (sb) {
     const starred = BOOKMARKS.has(R.id);
     sb.setAttribute('aria-pressed', String(starred));
-    sb.textContent = starred ? '★ 북마크됨' : '☆ 북마크';
+    sb.textContent = (localStorage.getItem('arrowlab.lang')==='en') ? (starred ? '★ Starred' : '☆ Star') : (starred ? '★ 북마크됨' : '☆ 북마크');
   }
 }
 
@@ -7745,7 +7745,7 @@ load();
     if (prev) prev.textContent = en ? '← Prev' : '← 이전';
     if (hint) hint.textContent = en ? 'Hint' : '힌트';
     if (rst) rst.textContent = en ? 'Reset' : '다시';
-    if (nxt) nxt.textContent = en ? 'Next Step' : '다음 단계';
+    if (nxt && typeof REACTIONS !== 'undefined') nxt.textContent = en ? (si===REACTIONS[ri].steps.length-1?'Restart':'Next Step') : (si===REACTIONS[ri].steps.length-1?'처음부터':'다음 단계');
     const scSum = document.querySelector('#schemeCard summary');
     if (scSum) { const cap = document.getElementById('schemeCap'); if (cap) cap.textContent = trCat(cap.textContent); }
     const eh3 = document.querySelector('#explain h3');
@@ -7758,7 +7758,7 @@ load();
     if (cnt && en) cnt.textContent = cnt.textContent.replace('화살표', 'Arrows');
     // Translate section/group/tree labels
     if (en) {
-      document.querySelectorAll('#sections .segb, #groups .tab, #groups .tree-head span:first-child, #rxGroupBadge').forEach(el => {
+      document.querySelectorAll('#sections .segb, #groups .tab, #groups .tree-head span, #rxGroupBadge').forEach(el => {
         if (!el.dataset.koText) el.dataset.koText = el.textContent;
         el.textContent = trCat(el.dataset.koText).replace(/개 반응/g, ' rxns').replace(/개/g, '');
       });
