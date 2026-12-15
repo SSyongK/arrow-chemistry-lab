@@ -842,6 +842,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
   </main>
 </div>
 
+<script src="theory_en.js"></script>
 <script src="mech3d_data.js"></script>
 <script>
 const a=(l,x,y,q,lp)=>({l,x,y,q,lp});
@@ -4748,13 +4749,16 @@ function fillBlanks(p,text,items,reveal){
 }
 function showTheory(reveal){
   const box=$('theory');box.innerHTML='';
-  const t=THEORY[REACTIONS[ri].id+'#'+(si+1)];if(!t)return;
-  for(const [k,lab] of TLABEL){if(!t[k])continue;
+  const key=REACTIONS[ri].id+'#'+(si+1);
+  const isEn=(localStorage.getItem('arrowlab.lang')==='en'||new URLSearchParams(location.search).get('lang')==='en');
+  const t=(isEn&&window.THEORY_EN&&window.THEORY_EN[key])||THEORY[key];if(!t)return;
+  const TLAB_EN={why:'Why does this happen?',concept:'Core Concept',watch:'Watch Out / Common Trap'};
+  for(const [k,lab0] of TLABEL){const lab=isEn?(TLAB_EN[k]||lab0):lab0;if(!t[k])continue;
     const d=document.createElement('div');d.className='tb';
     const h=document.createElement('h4');h.textContent=lab;
     const p=document.createElement('p');
     const cz=(CLOZE[REACTIONS[ri].id+'#'+(si+1)]||{})[k];
-    if(clozeOn&&cz&&cz.length)fillBlanks(p,t[k],cz,reveal);else p.textContent=t[k];
+    if(clozeOn&&!isEn&&cz&&cz.length)fillBlanks(p,t[k],cz,reveal);else p.textContent=t[k];
     d.appendChild(h);d.appendChild(p);box.appendChild(d);}
   if(t.refs&&t.refs.length){
     const d=document.createElement('div');d.className='tb';
@@ -7582,6 +7586,7 @@ load();
     lang = lang === 'ko' ? 'en' : 'ko';
     localStorage.setItem(LANG_KEY, lang);
     applyIdxLang();
+    if (typeof showTheory === 'function' && !document.getElementById('explain').hidden) showTheory();
   });
   const origLoad = window.load;
   if (typeof origLoad === 'function') { window.load = function(){ origLoad.apply(this, arguments); if (lang === 'en') applyIdxLang(); }; }
