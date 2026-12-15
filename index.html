@@ -656,6 +656,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
       <div class="seg" id="sections">
         <button type="button" class="segb" data-sec="basics" aria-pressed="false"></button>
         <button type="button" class="segb" data-sec="named" aria-pressed="true"></button>
+        <button type="button" class="segb" data-sec="week" aria-pressed="false"></button>
       </div>
       <div class="search-wrap">
         <input type="search" class="search-in" id="rxSearch" placeholder="반응 이름·시약 검색…" autocomplete="off">
@@ -4924,14 +4925,27 @@ for(const r of REACTIONS){
 }
 const tabLabel=n=>n.replace(/^책 · /,'');
 const secOfG=n=>n==='기초'?'basics':'named';
-const SEC_NAME={basics:'기초',named:'네임드 · 심화'};
+const WEEKS=['1주차 · 기초 & Tier S 전반','2주차 · Tier S 후반 & 교차결합','3주차 · Tier A 전위·축합·환원','4주차 · Tier B/C 심화·헤테로고리'];
+function weekOf(r){
+  const id=(r.id||'').toLowerCase(), nm=(r._ko?r._ko.name:r.name||'').toLowerCase(), g=r.g||'';
+  if(g==='기초'||/aldol|claisen 축합|claisen$|dieckmann|wittig|hwe|horner|diels|mitsunobu/.test(id+' '+nm)){
+    if(!/ireland|aroclaisen|azaclaisen|r-claisen|\[1,2\]-wittig/.test(id+' '+nm)) return WEEKS[0];
+  }
+  if(/suzuki|buchwald|heck|sonogashira|negishi|stille|tsuji|swern|dess|dmp|baeyer|michael|robinson|cc_p19/.test(id+' '+nm)) return WEEKS[1];
+  if(/beckmann|curtius|pinacol|wagner|birch|wolff-kishner|wolff_kishner|mannich|stork|knoevenagel|noyori|jones|pcc|rubottom|friedel|fc |cope|claisen|ireland/.test(id+' '+nm)) return WEEKS[2];
+  return WEEKS[3];
+}
+for(const r of REACTIONS) r.week=weekOf(r);
+let curSec='named', curWeek=WEEKS[0];
+const SEC_NAME={basics:'기초',named:'네임드 · 심화',week:'주차별'};
 const OPEN_THEMES=new Set(['강의 프린트','책 예시']);
 function buildSections(){
-  const s=REACTIONS[ri].sec;
+  const s=curSec;
   $('sections').querySelectorAll('[data-sec]').forEach(b=>{
-    const n=REACTIONS.filter(r=>r.sec===b.dataset.sec).length;
-    b.setAttribute('aria-pressed',String(b.dataset.sec===s));
-    b.innerHTML=`${SEC_NAME[b.dataset.sec]}<small>${n}개 반응</small>`;
+    const ds=b.dataset.sec;
+    const n=ds==='week'?REACTIONS.length:REACTIONS.filter(r=>r.sec===ds).length;
+    b.setAttribute('aria-pressed',String(ds===s));
+    b.innerHTML=`${SEC_NAME[ds]}<small>${n}개 반응</small>`;
   });
 }
 
@@ -5088,8 +5102,14 @@ function quitTest(silent){
 $('tbNext').addEventListener('click',nextQ);
 $('tbQuit').addEventListener('click',()=>{if(!TEST||TEST.log.length===0||TEST.k>=TEST.qs.length||confirm('테스트를 그만둘까요? 지금까지의 답은 저장되지 않습니다.'))quitTest()});
 $('sections').querySelectorAll('[data-sec]').forEach(b=>b.addEventListener('click',()=>{
-  if(TEST||REACTIONS[ri].sec===b.dataset.sec)return;
-  ri=REACTIONS.findIndex(r=>r.sec===b.dataset.sec);si=0;buildTabs();load();
+  if(TEST||curSec===b.dataset.sec)return;
+  curSec=b.dataset.sec;
+  if(curSec==='week'){
+    if(REACTIONS[ri].week!==curWeek){ const idx=REACTIONS.findIndex(r=>r.week===curWeek); if(idx>=0) ri=idx; }
+  } else {
+    if(REACTIONS[ri].sec!==curSec){ const idx=REACTIONS.findIndex(r=>r.sec===curSec); if(idx>=0) ri=idx; }
+  }
+  si=0;buildTabs();load();
 }));
 
 const GROUPS=[...new Set(REACTIONS.filter(r=>r.origSec==='basics').map(r=>r.g)),...new Set(REACTIONS.filter(r=>r.origSec==='print').map(r=>r.g)),...BOOK_ORDER.map(c=>'책 · '+c).filter(g=>REACTIONS.some(r=>r.g===g)),...new Set(REACTIONS.filter(r=>r.origSec==='book'&&!BOOK_ORDER.includes(tabLabel(r.g))).map(r=>r.g))];
@@ -5099,7 +5119,20 @@ function buildTabs(){
   const cur=REACTIONS[ri];
   const g=cur.g;
   const grpBox=$('groups');
-  if(cur.sec==='basics'){
+  if(curSec==='week'){
+    grpBox.classList.add('is-tree');
+    grpBox.innerHTML=WEEKS.map(w=>{
+      const cnt=REACTIONS.filter(r=>r.week===w).length;
+      return `<button type="button" class="tab" role="tab" aria-selected="${w===curWeek}" data-w="${w}" style="text-align:left;width:100%;justify-content:space-between">${w}<small>${cnt}</small></button>`;
+    }).join('');
+    grpBox.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{
+      if(TEST)return;
+      curWeek=b.dataset.w;
+      const idx=REACTIONS.findIndex(r=>r.week===curWeek);
+      if(idx>=0) ri=idx;
+      si=0;buildTabs();load();
+    }));
+  }else if(curSec==='basics'){
     grpBox.classList.remove('is-tree');
     grpBox.innerHTML=`<button type="button" class="tab" role="tab" aria-selected="true" data-g="기초">기초 메커니즘<small>${REACTIONS.filter(r=>r.sec==='basics').length}</small></button>`;
   }else{
@@ -7136,9 +7169,12 @@ function renderSidebarList() {
   const items = [];
   for (let i = 0; i < REACTIONS.length; i++) {
     const r = REACTIONS[i];
-    if (r.sec !== sec) continue;
-    // 검색어가 없으면 현재 탭만, 검색어가 있으면 현재 묶음 전체에서 검색
-    if (!q && r.g !== g) continue;
+    if (curSec === 'week') {
+      if (!q && r.week !== curWeek) continue;
+    } else {
+      if (r.sec !== curSec) continue;
+      if (!q && r.g !== g) continue;
+    }
     const doneN = rxDoneSteps(r);
     const fullDone = doneN === r.steps.length;
     const starred = BOOKMARKS.has(r.id);
@@ -7614,7 +7650,12 @@ load();
     '재배열':'Rearrangement', '알킬화':'Alkylation', '올레핀화':'Olefination',
     '강의 프린트':'Lecture Notes', '책 예시':'Textbook',
     '네임드 · 심화':'Named & Advanced', '기초 메커니즘':'Basic Mechanisms',
-    '헤테로고리':'Heterocycles', '추가 반응':'Additional Reactions', '기타':'Others'
+    '헤테로고리':'Heterocycles', '추가 반응':'Additional Reactions', '기타':'Others',
+    '주차별':'Roadmap',
+    '1주차 · 기초 & Tier S 전반':'Week 1 · Basics & Tier S (Part 1)',
+    '2주차 · Tier S 후반 & 교차결합':'Week 2 · Tier S & Cross-Coupling',
+    '3주차 · Tier A 전위·축합·환원':'Week 3 · Tier A (Rearrangements & Red.)',
+    '4주차 · Tier B/C 심화·헤테로고리':'Week 4 · Tier B/C & Heterocycles'
   };
   const trCat = s => {
     if (lang !== 'en' || !s) return s;
