@@ -7687,6 +7687,19 @@ load();
     const p3p = document.getElementById('p3dPlay'), p3t = document.getElementById('p3dToggle');
     if (p3p && en && p3p.textContent.includes('3D 재생')) p3p.textContent = '▶ Play 3D';
     if (p3t) p3t.textContent = en ? (document.getElementById('p3dBody').hidden ? 'Show' : 'Hide') : (document.getElementById('p3dBody').hidden ? '펼치기' : '접기');
+    const drw = document.querySelector('#drawerBtn span'); if (drw) drw.textContent = en ? 'List' : '목록';
+    const stb = document.getElementById('starBtn'); if (stb && typeof REACTIONS !== 'undefined') { const st = BOOKMARKS.has(REACTIONS[ri].id); stb.textContent = en ? (st ? '★ Starred' : '☆ Star') : (st ? '★ 북마크됨' : '☆ 북마크'); }
+    const hs = document.querySelector('#helpDetails summary span'); if (hs) hs.textContent = en ? 'Guide & Notation' : '사용 안내 · 표기 약속';
+    const lg = document.querySelector('.legend');
+    if (lg) {
+      if (!lg.dataset.koHtml) lg.dataset.koHtml = lg.innerHTML;
+      lg.innerHTML = en ? '<div><b>Source</b><br>Electron-rich site: lone pair (two dots), anion (−), or bond.</div><div><b>Target</b><br>Electron-poor atom, or bond where electrons form a new π bond.</div><div><b>Half Arrow</b><br>Single-electron movement in radical steps (fishhook arrowhead).</div><div><b>Implicit H</b><br>H inside CH₂ is non-reactive; explicitly drawn H participates.</div>' : lg.dataset.koHtml;
+    }
+    const fn = document.querySelector('.fine');
+    if (fn) {
+      if (!fn.dataset.koText) fn.dataset.koText = fn.textContent;
+      fn.textContent = en ? 'Notation: Counterions (Na⁺) and solvents are omitted; enolates show one resonance contributor; Pd cross-couplings represent OA/TM/RE formally. Overall reaction schemes are rendered with RDKit 2D coordinates.' : fn.dataset.koText;
+    }
     const prev = document.getElementById('prevBtn'), hint = document.getElementById('hintBtn'), rst = document.getElementById('resetBtn'), nxt = document.getElementById('nextBtn');
     if (prev) prev.textContent = en ? '← Prev' : '← 이전';
     if (hint) hint.textContent = en ? 'Hint' : '힌트';

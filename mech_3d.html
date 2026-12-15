@@ -583,7 +583,7 @@ function handleNodeClick(id){
   drawnArrows.push({from, to});
   document.getElementById('arrowCount').textContent = `${en?'Arrows':'화살표'} ${drawnArrows.length} / ${m.reqArrows.length}`;
   const ai = m.reqArrows.indexOf(match);
-  const hintTxt = (en && r.id.startsWith('n-') && window.RX_EN && window.RX_EN[r.id.slice(2)]) ? (window.RX_EN[r.id.slice(2)].steps[curStepIdx].hints[ai] || match.hint) : match.hint;
+  const hintTxt = getHintEn(r, curStepIdx, ai, match.hint);
   if (drawnArrows.length === m.reqArrows.length){
     setMsg(en ? 'Correct! Playing reaction animation.' : '정답입니다! 반응 애니메이션을 재생합니다.', 'ok');
     tVal = 0; dir = 1; playing = true;
@@ -630,10 +630,23 @@ document.getElementById('playBtn').addEventListener('click', () => {
   if (tVal >= 0.99){ tVal = 0; dir = 1; playing = true; } else playing = !playing;
   document.getElementById('playBtn').textContent = playing ? '⏸ 일시정지' : '▶ 반응 재생';
 });
+const CORE_TO_RX = {sn2:'basic-sn2',sn1:'basic-sn1',e2_chair:'basic-e2-chair',da_endo:'basic-diels-alder-endo',e1:'basic-e1',e1cb:'basic-e1cb',epox_base:'basic-epox-base',epox_acid:'basic-epox-acid',baeyer_villiger:'basic-baeyer-villiger',aldol:'aldol',wittig:'r1-wittig12',mitsunobu:'mitsunobu'};
+function getHintEn(r, si, ai, fallback){
+  if (lang !== 'en') return fallback;
+  const rid = r.id.startsWith('n-') ? r.id.slice(2) : CORE_TO_RX[r.id];
+  const e = rid && window.RX_EN && window.RX_EN[rid];
+  const st = e && (e.steps[si] || e.steps[0]);
+  return (st && st.hints && st.hints[ai]) ? st.hints[ai] : fallback;
+}
 document.getElementById('hintBtn').addEventListener('click', () => {
-  const m = curSt();
+  const r = curRx(), m = curSt(), en = lang === 'en';
   const next = m.reqArrows.find(a => !drawnArrows.some(d => d.from === a.from && d.to === a.to));
-  if (next) setMsg('💡 힌트: ' + next.hint); else setMsg('이 단계의 화살표를 이미 모두 완성했습니다!', 'ok');
+  if (next) {
+    const ai = m.reqArrows.indexOf(next);
+    setMsg((en ? '💡 Hint: ' : '💡 힌트: ') + getHintEn(r, curStepIdx, ai, next.hint));
+  } else {
+    setMsg(en ? 'All arrows for this step are already complete!' : '이 단계의 화살표를 이미 모두 완성했습니다!', 'ok');
+  }
 });
 document.getElementById('resetBtn').addEventListener('click', () => {
   mode = 'practice';
