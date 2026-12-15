@@ -843,6 +843,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
 </div>
 
 <script src="theory_en.js"></script>
+<script src="rx_en.js"></script>
 <script src="mech3d_data.js"></script>
 <script>
 const a=(l,x,y,q,lp)=>({l,x,y,q,lp});
@@ -7537,21 +7538,59 @@ load();
   const LANG_KEY = 'arrowlab.lang';
   const u = new URLSearchParams(location.search).get('lang');
   let lang = (u === 'en' || u === 'ko') ? u : (localStorage.getItem(LANG_KEY) || 'ko');
-  const MAP = [
-    ['기초 메커니즘','Basic Mechanisms'],['네임드 · 심화','Named & Advanced'],
-    ['강의 프린트','Lecture Notes'],['책 예시','Textbook'],
-    ['교차 결합','Cross-Coupling'],['축합','Condensation'],
-    ['산화','Oxidation'],['환원','Reduction'],['재배열','Rearrangement'],
-    ['응용','Applications'],['알킬화','Alkylation'],['올레핀화','Olefination'],
-    ['기초','Basics'],['반응','Reaction'],['고리화','Cyclization'],
-    ['입체 반전','Inversion'],['자리옮김','Rearrangement'],['동족화','Homologation'],
-    ['고리 축소','Ring Contraction'],['고리 열림','Ring Opening'],
-    ['친핵성 치환','Nucleophilic Substitution'],['협동 제거','Concerted Elimination'],
-    ['단계적 제거','Stepwise Elimination'],['짝염기 경유 제거','E1cb Elimination'],
-    ['염기성 조건','Basic'],['산성 조건','Acidic']
-  ];
-  const tr = s => { if(lang!=='en'||!s) return s; let o=s; for(const [k,v] of MAP) o=o.split(k).join(v); return o; };
-  function applyIdxLang(){
+  if (u === 'en' || u === 'ko') localStorage.setItem(LANG_KEY, lang);
+
+  // Backup Korean originals once
+  if (typeof REACTIONS !== 'undefined') {
+    for (const r of REACTIONS) {
+      if (!r._ko) r._ko = { name: r.name, sub: r.sub, steps: r.steps.map(st => ({ name: st.name, prompt: st.prompt, done: st.done, hints: st.arrows.map(a => a.hint) })) };
+    }
+  }
+  if (typeof PROD !== 'undefined') {
+    for (const k in PROD) {
+      if (PROD[k] && PROD[k]._koNote === undefined) PROD[k]._koNote = PROD[k].note || '';
+    }
+  }
+
+  const GROUP_EN = {
+    '기초':'Basics', '축합':'Condensation', '교차 결합':'Cross-Coupling',
+    '산화':'Oxidation', '환원':'Reduction', '응용':'Applications',
+    '재배열':'Rearrangement', '알킬화':'Alkylation', '올레핀화':'Olefination',
+    '강의 프린트':'Lecture Notes', '책 예시':'Textbook',
+    '네임드 · 심화':'Named & Advanced', '기초 메커니즘':'Basic Mechanisms'
+  };
+  const trCat = s => {
+    if (lang !== 'en' || !s) return s;
+    let o = s;
+    for (const [k, v] of Object.entries(GROUP_EN)) o = o.split(k).join(v);
+    return o;
+  };
+
+  function swapDataLang() {
+    const en = lang === 'en';
+    if (typeof REACTIONS !== 'undefined' && window.RX_EN) {
+      for (const r of REACTIONS) {
+        const src = en ? window.RX_EN[r.id] : r._ko;
+        if (!src) continue;
+        r.name = src.name;
+        r.sub = src.sub;
+        r.steps.forEach((st, si) => {
+          const sSrc = src.steps && src.steps[si];
+          if (!sSrc) return;
+          st.name = sSrc.name;
+          st.prompt = sSrc.prompt;
+          st.done = sSrc.done;
+          st.arrows.forEach((a, ai) => { if (sSrc.hints && sSrc.hints[ai] !== undefined) a.hint = sSrc.hints[ai]; });
+          if (typeof PROD !== 'undefined') {
+            const pk = r.id + '#' + (si + 1);
+            if (PROD[pk]) PROD[pk].note = en ? (sSrc.prodNote || PROD[pk]._koNote) : PROD[pk]._koNote;
+          }
+        });
+      }
+    }
+  }
+
+  function applyIdxUI() {
     const en = lang === 'en';
     document.documentElement.lang = lang;
     const lb = document.getElementById('langBtn');
@@ -7566,6 +7605,15 @@ load();
     if (l3d) l3d.textContent = en ? '🧊 3D Studio' : '🧊 3D 메커니즘';
     const lbg = document.querySelector('a[href="basics_guide.html"]');
     if (lbg) lbg.textContent = en ? '📘 Theory & Terms' : '📘 기초 이론·용어';
+    const qb = document.getElementById('quizBtn');
+    if (qb && typeof quizOn !== 'undefined') qb.textContent = en ? ('Hide Names: ' + (quizOn ? 'On' : 'Off')) : ('이름 맞추기: ' + (quizOn ? '켬' : '끔'));
+    const sbt = document.querySelector('.sb-title');
+    if (sbt) sbt.textContent = en ? 'Reactions' : '반응 목록';
+    const rxs = document.getElementById('rxSearch');
+    if (rxs && !rxs.disabled) rxs.placeholder = en ? 'Search reaction or reagent…' : '반응 이름·시약 검색…';
+    const fBtns = document.querySelectorAll('#rxFilters .fbtn');
+    const fEn = ['All','Todo','Done','★ Starred'], fKo = ['전체','미완료','완료','★ 북마크'];
+    fBtns.forEach((b,i)=>{ if(fEn[i]) b.textContent = en ? fEn[i] : fKo[i]; });
     const p3Title = document.querySelector('#panel3d span');
     if (p3Title) p3Title.textContent = en ? '🧊 3D View (Drag to rotate · Scroll to zoom)' : '🧊 3D 입체 뷰 (드래그 회전 · 스크롤 줌)';
     const prev = document.getElementById('prevBtn'), hint = document.getElementById('hintBtn'), rst = document.getElementById('resetBtn'), nxt = document.getElementById('nextBtn');
@@ -7573,25 +7621,52 @@ load();
     if (hint) hint.textContent = en ? 'Hint' : '힌트';
     if (rst) rst.textContent = en ? 'Reset' : '다시';
     if (nxt) nxt.textContent = en ? 'Next Step' : '다음 단계';
+    const scSum = document.querySelector('#schemeCard summary');
+    if (scSum) { const cap = document.getElementById('schemeCap'); if (cap) cap.textContent = trCat(cap.textContent); }
+    const eh3 = document.querySelector('#explain h3');
+    if (eh3) eh3.textContent = en ? 'What happened in this step' : '이 단계에서 일어난 일';
+    const ph4 = document.querySelector('#prodBox h4');
+    if (ph4) ph4.textContent = en ? 'Generated Product' : '생성된 화합물';
+    const msg = document.getElementById('msg');
+    if (msg && en && msg.textContent.includes('출발점부터')) msg.textContent = 'Click an electron source (atom or bond) first.';
+    const cnt = document.getElementById('count');
+    if (cnt && en) cnt.textContent = cnt.textContent.replace('화살표', 'Arrows');
+    // Translate section/group/tree labels
     if (en) {
-      document.querySelectorAll('#sections .segb, #groups .tab, #groups .tree-head span:first-child, #rxns .chip-name, #rxGroupBadge, #rxTitle').forEach(el => {
+      document.querySelectorAll('#sections .segb, #groups .tab, #groups .tree-head span:first-child, #rxGroupBadge').forEach(el => {
         if (!el.dataset.koText) el.dataset.koText = el.textContent;
-        el.textContent = tr(el.dataset.koText);
+        el.textContent = trCat(el.dataset.koText).replace(/개 반응/g, ' rxns').replace(/개/g, '');
       });
+      const stepSub = document.getElementById('stepSub');
+      if (stepSub && typeof REACTIONS !== 'undefined') stepSub.textContent = `Step ${si+1}/${REACTIONS[ri].steps.length} · ${REACTIONS[ri].steps[si].name}`;
     } else {
       document.querySelectorAll('[data-ko-text]').forEach(el => { el.textContent = el.dataset.koText; });
     }
   }
+
+  function applyAllLang(reloadStep) {
+    swapDataLang();
+    if (reloadStep && typeof buildTabs === 'function' && typeof load === 'function') {
+      buildTabs();
+      load();
+    }
+    applyIdxUI();
+  }
+
   document.getElementById('langBtn').addEventListener('click', () => {
     lang = lang === 'ko' ? 'en' : 'ko';
     localStorage.setItem(LANG_KEY, lang);
-    applyIdxLang();
-    if (typeof showTheory === 'function' && !document.getElementById('explain').hidden) showTheory();
+    applyAllLang(true);
   });
+  const origBuildTabs = window.buildTabs;
+  if (typeof origBuildTabs === 'function') {
+    window.buildTabs = function(){ origBuildTabs.apply(this, arguments); applyIdxUI(); };
+  }
   const origLoad = window.load;
-  if (typeof origLoad === 'function') { window.load = function(){ origLoad.apply(this, arguments); if (lang === 'en') applyIdxLang(); }; }
-  applyIdxLang();
+  if (typeof origLoad === 'function') {
+    window.load = function(){ origLoad.apply(this, arguments); applyIdxUI(); };
+  }
+  applyAllLang(lang === 'en');
 })();
 </script>
 </body>
-</html>
