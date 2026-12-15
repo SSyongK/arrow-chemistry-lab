@@ -54,6 +54,7 @@ input[type="range"]{flex:1;accent-color:var(--accent)}
     <div class="row">
       <a class="btn" href="index.html">✏️ 2D 연습 앱</a>
       <a class="btn" href="basics_guide.html">📘 이론·용어</a>
+      <button type="button" class="btn" id="langBtn">🌐 EN</button>
       <button type="button" class="btn" id="themeBtn">🌙 다크 모드</button>
     </div>
   </header>
@@ -139,6 +140,65 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 });
 
 const totalSteps = REACTIONS_3D.reduce((s, r) => s + r.steps.length, 0);
+
+const LANG_KEY = 'arrowlab.lang';
+const urlLang = new URLSearchParams(location.search).get('lang');
+let lang = (urlLang === 'en' || urlLang === 'ko') ? urlLang : (localStorage.getItem(LANG_KEY) || 'ko');
+const KO_EN_MAP = [
+  ['기초 메커니즘','Basic Mechanisms'],['핵심 네임드','Core Named'],['네임드 · 심화','Named & Advanced'],
+  ['강의 프린트','Lecture Notes'],['책 예시','Textbook'],['교차 결합','Cross-Coupling'],
+  ['축합','Condensation'],['산화','Oxidation'],['환원','Reduction'],['재배열','Rearrangement'],
+  ['응용','Applications'],['알킬화','Alkylation'],['올레핀화','Olefination'],['기초','Basics'],
+  ['뒷면 공격 & 입체 반전','Backside Attack & Inversion'],['평면 탄소양이온','Planar Carbocation'],
+  ['의자형 Trans-diaxial 제거','Chair Trans-diaxial Elimination'],['3D 이환계','3D Bicyclic'],
+  ['단계적 제거','Stepwise Elimination'],['짝염기 경유 제거','Conjugate Base Elimination'],
+  ['에폭사이드 열림 (염기성 Sₙ2)','Epoxide Opening (Basic Sₙ2)'],['에폭사이드 열림 (산성 Sₙ1-like)','Epoxide Opening (Acidic Sₙ1-like)'],
+  ['1,2-알킬 이동','1,2-Alkyl Migration'],['고리 역첨가','Cycloreversion'],['입체 반전','Stereoinversion'],
+  ['반응','Reaction'],['고리화','Cyclization'],['자리옮김','Rearrangement'],['동족화','Homologation'],
+  ['고리 축소','Ring Contraction'],['탈수','Dehydration']
+];
+function trText(s){
+  if (lang === 'ko' || !s) return s;
+  let out = s;
+  for (const [k, v] of KO_EN_MAP) out = out.split(k).join(v);
+  return out;
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  const en = lang === 'en';
+  document.getElementById('langBtn').textContent = en ? '🌐 한국어' : '🌐 EN';
+  document.querySelector('header h1').textContent = en ? '🧊 2D (IUPAC) ↔ 3D Interactive Arrows & Animation' : '🧊 2D(IUPAC) ↔ 3D 인터랙티브 화살표 & 반응 애니메이션';
+  document.getElementById('totalStat').textContent = en
+    ? `${REACTIONS_3D.length} Reactions · ${totalSteps} Steps (IUPAC 2D ↔ RDKit 3D)`
+    : `기초 + 네임드·심화 총 ${REACTIONS_3D.length}개 반응 · ${totalSteps}단계 (IUPAC 2D ↔ RDKit 3D)`;
+  document.querySelector('a[href="index.html"]').textContent = en ? '✏️ 2D Lab' : '✏️ 2D 연습 앱';
+  document.querySelector('a[href="basics_guide.html"]').textContent = en ? '📘 Theory & Terms' : '📘 이론·용어';
+  document.getElementById('themeBtn').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? (en ? '☀️ Light' : '☀️ 라이트 모드') : (en ? '🌙 Dark' : '🌙 다크 모드');
+  document.querySelector('#catSeg [data-cat="all"]').textContent = en ? 'All' : '전체';
+  document.querySelector('#catSeg [data-cat="기초"]').textContent = en ? 'Basics' : '기초';
+  document.querySelector('#catSeg [data-cat="네임드 · 심화"]').textContent = en ? 'Named & Adv.' : '네임드 · 심화';
+  document.getElementById('rxSearch').placeholder = en ? 'Search reaction or category...' : '반응 이름·분류 검색...';
+  document.getElementById('btn2d').textContent = en ? '2D Planar (IUPAC)' : '2D 평면 (IUPAC)';
+  document.getElementById('btn3d').textContent = en ? '3D View' : '3D 입체';
+  document.getElementById('modePractice').textContent = en ? 'Practice' : '화살표 연습';
+  document.getElementById('modeWatch').textContent = en ? 'Watch' : '바로 감상';
+  document.getElementById('hintBtn').textContent = en ? '💡 Hint' : '💡 힌트';
+  document.getElementById('resetBtn').textContent = en ? '↺ Reset' : '↺ 다시 그리기';
+  document.getElementById('orbBtn').textContent = en ? 'Orbitals' : '오비탈 표시';
+  document.getElementById('hBtn').textContent = en ? 'Show H' : '수소(H)';
+  document.querySelector('.slider-wrap span').textContent = en ? 'Progress' : '진행도';
+  document.getElementById('hudHint').textContent = is3D
+    ? (en ? 'Click atom/bond to draw arrow · Drag empty space to rotate 3D' : '클릭: 원자/결합 선택 → 화살표 그리기 · 빈 공간 드래그: 3D 회전')
+    : (en ? '2D Planar · Click atom/bond to draw arrow · Scroll: zoom' : '2D 평면 모드 · 클릭: 원자/결합 선택 → 화살표 그리기 · 스크롤: 줌');
+  buildSelect();
+  loadStep();
+}
+document.getElementById('langBtn').addEventListener('click', () => {
+  lang = lang === 'ko' ? 'en' : 'ko';
+  localStorage.setItem(LANG_KEY, lang);
+  applyLang();
+});
+
 document.getElementById('totalStat').textContent = `기초 + 네임드·심화 총 ${REACTIONS_3D.length}개 반응 · ${totalSteps}단계 (IUPAC 2D ↔ RDKit 3D)`;
 
 const ATOM_STYLE = {
@@ -198,14 +258,14 @@ function buildSelect(){
     return true;
   });
   if (!list.some(x => x.i === curRxIdx) && list.length){ curRxIdx = list[0].i; curStepIdx = 0; }
-  sel.innerHTML = list.map(({r, i}) => `<option value="${i}" ${i===curRxIdx?'selected':''}>[${r.subcat}] ${r.title} (${r.steps.length}단계)</option>`).join('');
+  sel.innerHTML = list.map(({r, i}) => `<option value="${i}" ${i===curRxIdx?'selected':''}>[${trText(r.subcat)}] ${trText(r.title)} (${r.steps.length}${lang==='en'?' steps':'단계'})</option>`).join('');
 }
 
 document.getElementById('rxSelect').addEventListener('change', e => {
   curRxIdx = +e.target.value; curStepIdx = 0; loadStep();
 });
 document.getElementById('rxSearch').addEventListener('input', e => {
-  searchQ = e.target.value; buildSelect(); loadStep();
+  searchQ = e.target.value; applyLang();
 });
 document.querySelectorAll('#catSeg button').forEach(b => b.addEventListener('click', () => {
   catFilter = b.dataset.cat;
@@ -225,20 +285,20 @@ function buildStepTabs(){
 
 function loadStep(){
   const r = curRx(), m = curSt();
-  document.getElementById('rxCatBadge').textContent = r.subcat;
-  document.getElementById('rxTitle').textContent = r.title + (r.steps.length > 1 ? ` — ${curStepIdx+1}/${r.steps.length}단계` : '');
-  document.getElementById('rxSub').textContent = m.sub;
+  document.getElementById('rxCatBadge').textContent = trText(r.subcat);
+  document.getElementById('rxTitle').textContent = trText(r.title) + (r.steps.length > 1 ? ` — ${lang==='en'?'Step ':''}${curStepIdx+1}/${r.steps.length}${lang==='en'?'':'단계'}` : '');
+  document.getElementById('rxSub').textContent = lang==='en' ? `Draw ${m.reqArrows.length} electron-pushing arrow(s).` : m.sub;
   document.getElementById('defText').textContent = m.defense;
   buildStepTabs();
   drawnArrows = []; pendingSrc = null; hoverTarget = null;
   if (mode === 'practice'){
     tVal = 0; playing = false; dir = 1;
     document.getElementById('playBtn').textContent = '▶ 반응 재생';
-    setMsg('출발점(원자 또는 결합)을 클릭한 뒤, 도착점을 클릭하세요.');
+    setMsg(lang==='en' ? 'Click an electron source (atom or bond), then click the target.' : '출발점(원자 또는 결합)을 클릭한 뒤, 도착점을 클릭하세요.');
   } else {
     tVal = 0; playing = true; dir = 1;
-    document.getElementById('playBtn').textContent = '⏸ 일시정지';
-    setMsg('감상 모드: 슬라이더나 드래그로 2D ↔ 3D 반응 경로를 자유롭게 탐색하세요.');
+    document.getElementById('playBtn').textContent = lang==='en' ? '⏸ Pause' : '⏸ 일시정지';
+    setMsg(lang==='en' ? 'Watch mode: drag to rotate 3D or scrub the progress slider.' : '감상 모드: 슬라이더나 드래그로 2D ↔ 3D 반응 경로를 자유롭게 탐색하세요.');
   }
   targetRX = is3D ? 0.28 : 0.0; targetRY = is3D ? -0.45 : 0.0; camAnim = true;
   document.getElementById('arrowCount').textContent = `화살표 0 / ${m.reqArrows.length}`;
@@ -498,7 +558,7 @@ function handleNodeClick(id){
   const match = m.reqArrows.find(a => a.from === from && a.to === to);
   if (!match){ setMsg('전자 이동 방향이 맞지 않습니다. (꼬리는 전자 풍부한 곳 → 머리는 친전자체/이탈기)', 'bad'); return; }
   drawnArrows.push({from, to});
-  document.getElementById('arrowCount').textContent = `화살표 ${drawnArrows.length} / ${m.reqArrows.length}`;
+  document.getElementById('arrowCount').textContent = `${lang==='en'?'Arrows':'화살표'} ${drawnArrows.length} / ${m.reqArrows.length}`;
   if (drawnArrows.length === m.reqArrows.length){
     setMsg('정답입니다! 반응 애니메이션을 재생합니다.', 'ok');
     tVal = 0; dir = 1; playing = true;

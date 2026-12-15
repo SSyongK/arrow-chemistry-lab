@@ -635,6 +635,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
     </nav>
 
     <div class="top-actions">
+      <button type="button" class="icon-btn" id="langBtn" title="Switch Korean / English">🌐 EN</button>
       <a class="icon-btn" href="mech_3d.html" style="text-decoration:none" title="RDKit 3D 메커니즘 애니메이션">🧊 3D 메커니즘</a>
       <a class="icon-btn" href="basics_guide.html" style="text-decoration:none" title="기초 메커니즘·네임드리액션·디펜스 용어 이론 페이지">📘 기초 이론·용어</a>
       <button type="button" class="icon-btn" id="quizBtn" aria-pressed="false" title="반응 이름을 가리고 맞추기">이름 맞추기: 끔</button>
@@ -7525,6 +7526,66 @@ load();
   const origShowProd = window.showProduct;
   if (typeof origShowProd === 'function'){ window.showProduct = function(){ origShowProd.apply(this, arguments); window.sync3DView(true); }; }
   window.sync3DView(false);
+})();
+</script>
+<script>
+(function(){
+  const LANG_KEY = 'arrowlab.lang';
+  const u = new URLSearchParams(location.search).get('lang');
+  let lang = (u === 'en' || u === 'ko') ? u : (localStorage.getItem(LANG_KEY) || 'ko');
+  const MAP = [
+    ['기초 메커니즘','Basic Mechanisms'],['네임드 · 심화','Named & Advanced'],
+    ['강의 프린트','Lecture Notes'],['책 예시','Textbook'],
+    ['교차 결합','Cross-Coupling'],['축합','Condensation'],
+    ['산화','Oxidation'],['환원','Reduction'],['재배열','Rearrangement'],
+    ['응용','Applications'],['알킬화','Alkylation'],['올레핀화','Olefination'],
+    ['기초','Basics'],['반응','Reaction'],['고리화','Cyclization'],
+    ['입체 반전','Inversion'],['자리옮김','Rearrangement'],['동족화','Homologation'],
+    ['고리 축소','Ring Contraction'],['고리 열림','Ring Opening'],
+    ['친핵성 치환','Nucleophilic Substitution'],['협동 제거','Concerted Elimination'],
+    ['단계적 제거','Stepwise Elimination'],['짝염기 경유 제거','E1cb Elimination'],
+    ['염기성 조건','Basic'],['산성 조건','Acidic']
+  ];
+  const tr = s => { if(lang!=='en'||!s) return s; let o=s; for(const [k,v] of MAP) o=o.split(k).join(v); return o; };
+  function applyIdxLang(){
+    const en = lang === 'en';
+    document.documentElement.lang = lang;
+    const lb = document.getElementById('langBtn');
+    if (lb) lb.textContent = en ? '🌐 한국어' : '🌐 EN';
+    const bt = document.querySelector('.brand-title');
+    if (bt) bt.textContent = en ? 'Arrow Chemistry Lab' : '전자 화살표 연습';
+    const mBtns = document.querySelectorAll('.mode-btn');
+    const mEn = ['Arrow Practice','Name/Reagent Drill','Compare Table','Comprehensive Test'];
+    const mKo = ['화살표 연습','이름·촉매 빈칸','비교표 빈칸','종합 테스트'];
+    mBtns.forEach((b,i)=>{ if(mEn[i]) b.textContent = en ? mEn[i] : mKo[i]; });
+    const l3d = document.querySelector('a[href="mech_3d.html"]');
+    if (l3d) l3d.textContent = en ? '🧊 3D Studio' : '🧊 3D 메커니즘';
+    const lbg = document.querySelector('a[href="basics_guide.html"]');
+    if (lbg) lbg.textContent = en ? '📘 Theory & Terms' : '📘 기초 이론·용어';
+    const p3Title = document.querySelector('#panel3d span');
+    if (p3Title) p3Title.textContent = en ? '🧊 3D View (Drag to rotate · Scroll to zoom)' : '🧊 3D 입체 뷰 (드래그 회전 · 스크롤 줌)';
+    const prev = document.getElementById('prevBtn'), hint = document.getElementById('hintBtn'), rst = document.getElementById('resetBtn'), nxt = document.getElementById('nextBtn');
+    if (prev) prev.textContent = en ? '← Prev' : '← 이전';
+    if (hint) hint.textContent = en ? 'Hint' : '힌트';
+    if (rst) rst.textContent = en ? 'Reset' : '다시';
+    if (nxt) nxt.textContent = en ? 'Next Step' : '다음 단계';
+    if (en) {
+      document.querySelectorAll('#sections .segb, #groups .tab, #groups .tree-head span:first-child, #rxns .chip-name, #rxGroupBadge, #rxTitle').forEach(el => {
+        if (!el.dataset.koText) el.dataset.koText = el.textContent;
+        el.textContent = tr(el.dataset.koText);
+      });
+    } else {
+      document.querySelectorAll('[data-ko-text]').forEach(el => { el.textContent = el.dataset.koText; });
+    }
+  }
+  document.getElementById('langBtn').addEventListener('click', () => {
+    lang = lang === 'ko' ? 'en' : 'ko';
+    localStorage.setItem(LANG_KEY, lang);
+    applyIdxLang();
+  });
+  const origLoad = window.load;
+  if (typeof origLoad === 'function') { window.load = function(){ origLoad.apply(this, arguments); if (lang === 'en') applyIdxLang(); }; }
+  applyIdxLang();
 })();
 </script>
 </body>

@@ -72,6 +72,7 @@ details p{margin:8px 0 2px;font-size:.9rem;color:var(--ink)}
     <div class="head-actions">
       <a class="btn primary" href="index.html">✏️ 화살표 연습 앱으로</a>
       <a class="btn" href="mech_3d.html">🧊 3D 메커니즘</a>
+      <button type="button" class="btn" id="langBtn">🌐 EN</button>
       <button type="button" class="btn" id="themeBtn">🌙 다크 모드</button>
     </div>
   </header>
@@ -325,6 +326,24 @@ document.querySelectorAll('[data-chk]').forEach(el => {
     chkState[el.dataset.chk] = el.checked;
     localStorage.setItem(CHK_KEY, JSON.stringify(chkState));
   });
+});
+const LANG_KEY = 'arrowlab.lang';
+const uLang = new URLSearchParams(location.search).get('lang');
+let curLang = (uLang === 'en' || uLang === 'ko') ? uLang : (localStorage.getItem(LANG_KEY) || 'ko');
+function applyBgLang(){
+  const en = curLang === 'en';
+  document.getElementById('langBtn').textContent = en ? '🌐 한국어' : '🌐 EN';
+  document.querySelector('header h1').textContent = en ? '📘 Organic Mechanism · Named Reactions · Defense Glossary' : '📘 기초 메커니즘 · 네임드리액션 · 디펜스 용어 가이드';
+  const tabs = document.querySelectorAll('.tabs .tab');
+  const tEn = ['1. Arrow Rules & SN/E','2. Named Reactions & Q&A','3. Defense Glossary','4. Daily Routine'];
+  const tKo = ['1. 화살표 철칙 & Sₙ/E 판별','2. 필수 네임드리액션 & Q&A','3. 디펜스 화학 용어 (영한)','4. 데일리 루틴 체크'];
+  tabs.forEach((t,i)=>{ if(tEn[i]) t.textContent = en ? tEn[i] : tKo[i]; });
+}
+applyBgLang();
+document.getElementById('langBtn').addEventListener('click', () => {
+  curLang = curLang === 'ko' ? 'en' : 'ko';
+  localStorage.setItem(LANG_KEY, curLang);
+  applyBgLang();
 });
 document.getElementById('resetChk').addEventListener('click', () => {
   chkState = {};
