@@ -4736,7 +4736,51 @@ function showProduct(){
 }
 let clozeOn=true;
 function shuffled(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const EN_CLOZE_BANK=[
+  ['single-step',['multi-step','stepwise radical','E1cb']],
+  ['concerted',['stepwise','ionic','radical']],
+  ['nucleophile',['electrophile','leaving group','radical initiator']],
+  ['electrophile',['nucleophile','leaving group','Brønsted base']],
+  ['leaving group',['nucleophile','electrophile','spectator ion']],
+  ['enolate',['carbocation','carbanion','oxaphosphetane']],
+  ['carbocation',['carbanion','enolate','radical']],
+  ['inversion',['retention','racemization','elimination']],
+  ['racemization',['inversion','retention','syn addition']],
+  ['retention',['inversion','racemization','elimination']],
+  ['anti-periplanar',['syn-periplanar','gauche','eclipsed']],
+  ['trans-diaxial',['diequatorial','syn-periplanar','gauche']],
+  ['s-cis',['s-trans','chair','skewed']],
+  ['endo',['exo','anti','syn']],
+  ['resonance',['hyperconjugation','steric hindrance','ring strain']],
+  ['hyperconjugation',['resonance','secondary orbital interaction','ring strain']],
+  ['oxidative addition',['reductive elimination','transmetallation','migratory insertion']],
+  ['reductive elimination',['oxidative addition','transmetallation','β-hydride elimination']],
+  ['transmetallation',['oxidative addition','reductive elimination','proton transfer']],
+  ['rate-determining step',['fast equilibrium','protonation','aqueous workup']],
+  ['polar aprotic',['polar protic','nonpolar','strongly acidic']],
+  ['polar protic',['polar aprotic','nonpolar','anhydrous']],
+  ['syn',['anti','exo','trans']],
+  ['Zaitsev',['Hofmann','anti-Markovnikov','kinetic']]
+];
+function buildEnCloze(text){
+  const out=[], lower=text.toLowerCase();
+  for(const [term, dist] of EN_CLOZE_BANK){
+    const idx=lower.indexOf(term.toLowerCase());
+    if(idx<0)continue;
+    const exact=text.slice(idx,idx+term.length);
+    out.push({t:exact,d:dist,at:idx});
+  }
+  out.sort((a,b)=>a.at-b.at);
+  const picked=[];let end=-1;
+  for(const it of out){
+    if(it.at<end)continue;
+    picked.push({t:it.t,d:it.d});end=it.at+it.t.length;
+    if(picked.length>=2)break;
+  }
+  return picked;
+}
 function fillBlanks(p,text,items,reveal){
+  const isEn=(localStorage.getItem('arrowlab.lang')==='en'||new URLSearchParams(location.search).get('lang')==='en');
   const pos=items.map(it=>({it,at:text.indexOf(it.t)})).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at);
   let cur=0;
   for(const {it,at} of pos){
@@ -4745,8 +4789,8 @@ function fillBlanks(p,text,items,reveal){
     const ok=document.createElement('span');ok.className='cok';ok.textContent=it.t;
     if(reveal){p.appendChild(ok)}
     else{
-      const sel=document.createElement('select');sel.className='cb';sel.setAttribute('aria-label','빈칸');
-      const ph=document.createElement('option');ph.value='';ph.textContent='고르세요';sel.appendChild(ph);
+      const sel=document.createElement('select');sel.className='cb';sel.setAttribute('aria-label',isEn?'Blank':'빈칸');
+      const ph=document.createElement('option');ph.value='';ph.textContent=isEn?'Choose…':'고르세요';sel.appendChild(ph);
       shuffled([it.t,...it.d]).forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;sel.appendChild(op)});
       sel.addEventListener('change',()=>{
         if(sel.value===it.t){sel.replaceWith(ok)}
@@ -4768,8 +4812,8 @@ function showTheory(reveal){
     const d=document.createElement('div');d.className='tb';
     const h=document.createElement('h4');h.textContent=lab;
     const p=document.createElement('p');
-    const cz=(CLOZE[REACTIONS[ri].id+'#'+(si+1)]||{})[k];
-    if(clozeOn&&!isEn&&cz&&cz.length)fillBlanks(p,t[k],cz,reveal);else p.textContent=t[k];
+    const cz=isEn?buildEnCloze(t[k]):(CLOZE[key]||{})[k];
+    if(clozeOn&&cz&&cz.length)fillBlanks(p,t[k],cz,reveal);else p.textContent=t[k];
     d.appendChild(h);d.appendChild(p);box.appendChild(d);}
   if(t.refs&&t.refs.length){
     const d=document.createElement('div');d.className='tb';
@@ -4874,7 +4918,8 @@ $('scopeBtn').addEventListener('click',()=>{
 });
 $('clozeBtn').addEventListener('click',()=>{
   clozeOn=!clozeOn;$('clozeBtn').setAttribute('aria-pressed',String(clozeOn));
-  $('clozeBtn').textContent='이론 빈칸 채우기: '+(clozeOn?'켬':'끔');
+  const isEn=localStorage.getItem('arrowlab.lang')==='en';
+  $('clozeBtn').textContent=isEn?('Theory Cloze: '+(clozeOn?'On':'Off')):('이론 빈칸 채우기: '+(clozeOn?'켬':'끔'));
   if(!$('explain').hidden)showTheory();
 });
 $('revealBtn').addEventListener('click',()=>{if(!$('explain').hidden)showTheory(true)});
@@ -7677,7 +7722,7 @@ load();
   const trCat = s => {
     if (lang !== 'en' || !s) return s;
     let o = s;
-    for (const [k, v] of Object.entries(GROUP_EN)) o = o.split(k).join(v);
+    for (const [k, v] of Object.entries(GROUP_EN).sort((a, b) => b[0].length - a[0].length)) o = o.split(k).join(v);
     return o;
   };
 
@@ -7740,8 +7785,18 @@ load();
     const rb = document.getElementById('randBtn'), sb = document.getElementById('scopeBtn');
     if (rb) rb.textContent = en ? '🎲 Random' : '🎲 랜덤';
     if (sb && typeof scopeGroup !== 'undefined') sb.textContent = en ? ('Scope: ' + (scopeGroup ? 'This Category' : 'All in Section')) : ('랜덤 범위: ' + (scopeGroup ? '현재 분류' : '이 묶음 전체'));
-    const stBarSpan = document.querySelector('.stage-bar span');
+    const stBarSpan = document.querySelector('.canvas-tools span');
     if (stBarSpan) stBarSpan.textContent = en ? 'Drag or click source → target · Shortcuts: H(Hint) R(Reset) ←/→' : '드래그 또는 출발점→도착점 탭 · 단축키 H(힌트) R(다시) ←/→';
+    const p3ProgSpan = document.querySelector('#p3dBody .p3d-ctrl > span:first-child');
+    if (p3ProgSpan) p3ProgSpan.textContent = en ? 'Progress' : '진행도';
+    const cb = document.getElementById('clozeBtn'), rvb = document.getElementById('revealBtn');
+    if (cb && typeof clozeOn !== 'undefined') cb.textContent = en ? ('Theory Cloze: ' + (clozeOn ? 'On' : 'Off')) : ('이론 빈칸 채우기: ' + (clozeOn ? '켬' : '끔'));
+    if (rvb) rvb.textContent = en ? 'Reveal All' : '정답 모두 보기';
+    const pb = document.getElementById('rxProgBadge');
+    if (pb && typeof REACTIONS !== 'undefined' && REACTIONS[ri] && typeof rxDoneSteps === 'function') {
+      const dn = rxDoneSteps(REACTIONS[ri]), tot = REACTIONS[ri].steps.length;
+      pb.textContent = en ? (dn === tot ? `Done ${dn}/${tot}` : `Step ${dn}/${tot}`) : (dn === tot ? `완료 ${dn}/${tot}` : `진행 ${dn}/${tot}`);
+    }
     const p3p = document.getElementById('p3dPlay'), p3t = document.getElementById('p3dToggle');
     if (p3p && en && p3p.textContent.includes('3D 재생')) p3p.textContent = '▶ Play 3D';
     if (p3t) p3t.textContent = en ? (document.getElementById('p3dBody').hidden ? 'Show' : 'Hide') : (document.getElementById('p3dBody').hidden ? '펼치기' : '접기');
