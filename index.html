@@ -1952,7 +1952,7 @@ RX.push(
  {name:'분자 내 Diels–Alder',prompt:'다이엔(C2=C1–C3=C4)이 같은 분자 안의 C5=C6 알켄과 고리화 첨가해 육각 고리를 만듭니다. C3=C4 π 전자부터 시작해 화살표 3개를 그리세요.',
   atoms:{C2:a('',150,170),C1:a('',200,100),C3:a('',290,100),C4:a('',340,170),C5:a('',300,260),C6:a('',190,260),E:a('R″',60,150),Rt1:a('R',200,20),Rt2:a('R′',120,320)},
   bonds:[['bC12','C1','C2',2],['bC13','C1','C3',1],['bC34','C3','C4',2],['bC56','C5','C6',2],['bC2E','C2','E',1],['bC1R','C1','Rt1',1],['bC6R','C6','Rt2',1]],
-  arrows:[{from:'bC34',to:'C5',hint:'C3=C4의 π 전자가 C5 쪽으로 가서 C4–C5 결합을 만듭니다.'},{from:'bC56',to:'C2',hint:'C5=C6의 π 전자가 C2 쪽으로 가서 C6–C2 결합을 만듭니다.'},{from:'bC12',to:'bC13',hint:'C1=C2의 π 전자가 C1–C3 사이로 옮겨 가 새 C1=C3 이중결합이 됩니다.'}],
+  arrows:[{from:'bC34',to:'C5',alt:[['bC12','C6']],hint:'C3=C4의 π 전자가 C5 쪽으로 가서 C4–C5 결합을 만듭니다.'},{from:'bC56',to:'C2',alt:[['bC56','C4']],hint:'C5=C6의 π 전자가 C2 쪽으로 가서 C6–C2 결합을 만듭니다.'},{from:'bC12',to:'bC13',alt:[['bC34','bC13']],hint:'C1=C2의 π 전자가 C1–C3 사이로 옮겨 가 새 C1=C3 이중결합이 됩니다.'}],
   wrongs:[{from:'bC34',to:'C6',msg:'C4는 가까이 있는 C5와 결합합니다. C6는 다이엔의 반대쪽 끝 C2와 결합해 육각 고리(C1–C3–C4–C5–C6–C2)가 됩니다.'},{from:'bC13',to:'C5',msg:'C1–C3 단일결합에는 이동할 π 전자가 없습니다. 이 결합은 오히려 마지막에 전자를 받아 이중결합이 됩니다.'}],
   done:'C4–C5와 C2–C6 결합이 동시에 생기고 C1=C3 이중결합이 남은 사이클로헥센 고리가 닫혔습니다. 책은 이 Stille/Diels–Alder 도미노로 ircinal A의 ABC 고리 골격을 68% 수율로 얻었다고 적고 있습니다. 약식 표기입니다: 책 본문은 다이엔과 다이엔 친화체에 어떤 치환기(책 그림의 CO₂Me 등)가 어느 탄소에 붙는지 적지 않았으므로, 이 문제는 원자 배정을 일반화해 치환기를 R, R′, R″로 그렸습니다. 다이엔 친화체를 품은 고리와 두 부분을 잇는 사슬도 R, R′로 줄였고, 입체화학은 그리지 않았습니다. 세 화살표는 한 번에 일어나는 협동 반응을 나타낸 것입니다.'}
 ]},
@@ -4373,8 +4373,8 @@ RX.push(
  {name:'단일 단계 [4+2] 협동 고리화 (6전자 이동)',prompt:'s-cis 형태의 Diene(4π)과 Dienophile(2π)이 단일 단계로 만나 6각 고리를 형성합니다. 고리형으로 화살표 3개를 그리세요.',
   atoms:{C1:a('',210,120),C2:a('',158,150),C3:a('',158,210),C4:a('',210,240),C5:a('',290,145),C6:a('',290,215),EWG:a('CHO',345,245)},
   bonds:[['b12','C1','C2',2],['b23','C2','C3',1],['b34','C3','C4',2],['b56','C5','C6',2],['b6E','C6','EWG',1]],
-  arrows:[{from:'b12',to:'C5',hint:'C1=C2의 π 전자가 C1–C5 새 σ 결합을 만듭니다.'},{from:'b56',to:'C4',hint:'C5=C6의 π 전자가 C6–C4 새 σ 결합을 만듭니다.'},{from:'b34',to:'b23',hint:'C3=C4의 π 전자가 C2–C3 사이로 이동해 새로운 C=C 이중결합을 만듭니다.'}],
-  wrongs:[{from:'b12',to:'b23',msg:'화살표 3개가 6각 고리를 따라 한 방향(시계 또는 반시계)으로 연속 이동해야 합니다.'}],done:'6원 고리(사이클로헥센)가 단 한 번의 협동 단계로 입체특이적으로 생성되었습니다! (Endo 규칙에 따라 CHO 기는 endo 위치 선호)'}
+  arrows:[{from:'b12',to:'C5',alt:[['b34','C6']],hint:'C1=C2의 π 전자가 C1–C5 새 σ 결합을 만듭니다.'},{from:'b56',to:'C4',alt:[['b56','C1']],hint:'C5=C6의 π 전자가 C6–C4 새 σ 결합을 만듭니다.'},{from:'b34',to:'b23',alt:[['b12','b23']],hint:'C3=C4의 π 전자가 C2–C3 사이로 이동해 새로운 C=C 이중결합을 만듭니다.'}],
+  wrongs:[],done:'6원 고리(사이클로헥센)가 단 한 번의 협동 단계로 입체특이적으로 생성되었습니다! (Endo 규칙에 따라 CHO 기는 endo 위치 선호)'}
 ]}
 ,{g:'기초',id:'basic-e2-chair',name:'E2 의자형 입체특이적 제거 (Trans-diaxial)',sub:'cis-1-Bromo-2-methylcyclohexane + NaOEt → 3-Methylcyclohexene',steps:[
  {name:'Chair 형태에서 Anti-periplanar (Trans-diaxial) β-H 제거',prompt:'Br이 axial(위)일 때 C2–H는 equatorial이라 제거되지 않고, 반대편 C6의 axial(아래) H가 EtO⁻에 의해 선택적으로 제거됩니다. 화살표 3개를 그리세요.',
@@ -4387,7 +4387,7 @@ RX.push(
  {name:'3D [4+2] 협동 고리화 → Endo 이환계 형성',prompt:'Cyclopentadiene(고리형 Diene)과 Maleic anhydride가 2차 궤도 상호작용이 유리한 endo 배치로 만나 3D 다리고리(Norbornene)를 만듭니다. 화살표 3개를 그리세요.',
   atoms:{C1:a('',205,120),C2:a('',155,150),C3:a('',155,210),C4:a('',205,240),C7:a('',235,180),C5:a('',295,140),C6:a('',295,220),Ca1:a('',350,120),Oa:a('O',385,180,0,[0]),Ca2:a('',350,240),O1:a('O',370,70,0,[90]),O2:a('O',370,290,0,[-90])},
   bonds:[['b12','C1','C2',2],['b23','C2','C3',1],['b34','C3','C4',2],['b17','C1','C7',1],['b47','C4','C7',1],['b56','C5','C6',2],['b5C1','C5','Ca1',1],['bC1O','Ca1','Oa',1],['bC2O','Ca2','Oa',1],['b6C2','C6','Ca2',1],['bCO1','Ca1','O1',2],['bCO2','Ca2','O2',2]],
-  arrows:[{from:'b12',to:'C5',hint:'Diene의 C1=C2 π 전자가 C1–C5 새 σ 결합을 만듭니다.'},{from:'b56',to:'C4',hint:'Dienophile의 C5=C6 π 전자가 C6–C4 새 σ 결합을 만듭니다.'},{from:'b34',to:'b23',hint:'C3=C4 π 전자가 C2–C3 사이로 이동해 다리고리 내부에 새 C=C 이중결합을 만듭니다.'}],
+  arrows:[{from:'b12',to:'C5',alt:[['b34','C6']],hint:'Diene의 C1=C2 π 전자가 C1–C5 새 σ 결합을 만듭니다.'},{from:'b56',to:'C4',alt:[['b56','C1']],hint:'Dienophile의 C5=C6 π 전자가 C6–C4 새 σ 결합을 만듭니다.'},{from:'b34',to:'b23',alt:[['b12','b23']],hint:'C3=C4 π 전자가 C2–C3 사이로 이동해 다리고리 내부에 새 C=C 이중결합을 만듭니다.'}],
   wrongs:[{from:'b17',to:'C5',msg:'다리 탄소(C7)의 σ 결합이 아니라 Diene의 C1=C2 π 결합이 반응합니다.'}],done:'C7 다리가 위로 솟고 무수물 고리가 아래(endo)로 향한 3D Norbornene 이환계가 완성되었습니다!'}
 ]}
 );
@@ -4709,8 +4709,17 @@ function load(){
   setMsg('출발점부터 눌러 보세요.');
 }
 // 결합 출발점은 보통 한 번만 쓰지만, 반쪽 화살표 두 개가 같은 결합에서 나가는 균일 분해는 두 번까지
-function srcFull(st,id){const cap=Math.max(1,st.arrows.filter(a=>a.half&&a.from===id).length);return (usedSrc.get(id)||0)>=cap}
-function updCount(){const n=REACTIONS[ri].steps[si].arrows.length;$('count').textContent=`화살표 ${done.size} / ${n}`}
+function srcFull(st,id){
+  const pCap=st.arrows.filter(a=>a.half&&a.from===id).length;
+  const aCap=st.arrows.filter(a=>a.half&&(a.alt||[]).some(x=>x[0]===id)).length;
+  const cap=Math.max(1,pCap,aCap);
+  return (usedSrc.get(id)||0)>=cap;
+}
+function updCount(){
+  const n=REACTIONS[ri].steps[si].arrows.length;
+  const isEn=localStorage.getItem('arrowlab.lang')==='en';
+  $('count').textContent=`${isEn?'Arrows':'화살표'} ${done.size} / ${n}`;
+}
 
 function showProduct(){
   const box=$('prodBox'),R=REACTIONS[ri],st=R.steps[si],p=PROD[R.id+'#'+(si+1)];
@@ -4804,7 +4813,7 @@ function attempt(from,to){
   else if(rem.some(a=>a.from===from||(a.alt||[]).some(x=>x[0]===from)))m='출발점은 맞습니다. 전자가 도착하는 곳을 다시 생각해 보세요.';
   else if(rem.some(a=>a.to===to||(a.alt||[]).some(x=>x[1]===to)))m='도착점은 맞습니다. 전자가 어디에서 오는지 다시 생각해 보세요.';
   else m='이 단계에서는 일어나지 않는 이동입니다. 고립 전자쌍, 음이온, 결합처럼 전자가 있는 곳에서 출발해야 합니다.';
-  setMsg(m,'bad');if(TEST&&TEST.cur)TEST.cur.wrong++;
+  setMsg(m,'bad');if(TEST&&TEST.cur&&!TEST.cur.ans)TEST.cur.wrong++;
   const p=addArrow(from,to,'bad');setTimeout(()=>p&&p.remove(),1400);
 }
 
@@ -4813,7 +4822,7 @@ function svgPt(e){const ctm=svg.getScreenCTM();if(!ctm)return {x:0,y:0};return n
 function clearPrev(){const f=$('fx');if(f)f.querySelectorAll('.prev').forEach(n=>n.remove())}
 
 svg.addEventListener('pointerdown',e=>{
-  const t=hsOf(e.target);if(!t)return;
+  const t=hsOf(e.target);if(!t){clearSel();return}
   e.preventDefault();
   try{t.releasePointerCapture(e.pointerId)}catch(_){}
   const id=t.dataset.id;
@@ -4832,7 +4841,7 @@ document.addEventListener('pointerup',e=>{
   const d=drag;drag=null;clearPrev();
   const t=hsOf(document.elementFromPoint(e.clientX,e.clientY));
   const moved=Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>10;
-  if(t&&t.dataset.id!==d.id&&(moved||!d.pend)){attempt(d.id,t.dataset.id);return}
+  if(t&&t.dataset.id!==d.id&&moved){attempt(d.id,t.dataset.id);return}
   if(d.pend&&!moved){const f=d.pend;clearSel();attempt(f,d.id);return}
   if(d.pend){clearSel();return}
   if(t&&t.dataset.id===d.id){
@@ -4848,7 +4857,8 @@ $('hintBtn').addEventListener('click',()=>{
   const i=st.arrows.findIndex((a,i)=>!done.has(i));if(i<0)return;if(TEST&&TEST.cur&&!TEST.cur.ans)TEST.cur.hint++;
   const a=st.arrows[i];clearHint();hintLv=Math.min(hintLv+1,3);
   let hf=a.from,ht=a.to;
-  if(srcFull(st,a.from)&&a.alt){const al=a.alt.find(x=>!srcFull(st,x[0]));if(al){hf=al[0];ht=al[1]}}
+  if(altMode==='a'&&a.alt&&a.alt.length){hf=a.alt[0][0];ht=a.alt[0][1]}
+  else if(srcFull(st,a.from)&&a.alt){const al=a.alt.find(x=>!srcFull(st,x[0]));if(al){hf=al[0];ht=al[1]}}
   if(hintLv===1)setMsg('힌트: '+a.hint);
   if(hintLv>=2)hsEl(hf)&&hsEl(hf).classList.add('hint');
   if(hintLv>=3)hsEl(ht)&&hsEl(ht).classList.add('hint');
@@ -4870,9 +4880,13 @@ $('clozeBtn').addEventListener('click',()=>{
 $('revealBtn').addEventListener('click',()=>{if(!$('explain').hidden)showTheory(true)});
 $('randBtn').addEventListener('click',()=>{
   const g=REACTIONS[ri].g;
-  const pool=REACTIONS.map((r,i)=>i).filter(i=>i!==ri&&REACTIONS[i].sec===REACTIONS[ri].sec&&(!scopeGroup||REACTIONS[i].g===g));
+  const pool=REACTIONS.map((r,i)=>i).filter(i=>{
+    if(i===ri)return false;
+    if(curSec==='week')return !scopeGroup||REACTIONS[i].week===curWeek;
+    return REACTIONS[i].sec===REACTIONS[ri].sec&&(!scopeGroup||REACTIONS[i].g===g);
+  });
   if(!pool.length){setMsg('이 범위에는 다른 문제가 없습니다. 범위를 전체로 바꿔 보세요.');return}
-  ri=pool[Math.floor(Math.random()*pool.length)];si=0;buildTabs();load();window.scrollTo({top:0,behavior:'smooth'});
+  ri=pool[Math.floor(Math.random()*pool.length)];if(curSec==='week')curWeek=REACTIONS[ri].week;si=0;buildTabs();load();window.scrollTo({top:0,behavior:'smooth'});
 });
 $('nextBtn').addEventListener('click',()=>{
   const R=REACTIONS[ri];
@@ -5105,7 +5119,7 @@ $('sections').querySelectorAll('[data-sec]').forEach(b=>b.addEventListener('clic
   if(TEST||curSec===b.dataset.sec)return;
   curSec=b.dataset.sec;
   if(curSec==='week'){
-    if(REACTIONS[ri].week!==curWeek){ const idx=REACTIONS.findIndex(r=>r.week===curWeek); if(idx>=0) ri=idx; }
+    curWeek=REACTIONS[ri].week||WEEKS[0];
   } else {
     if(REACTIONS[ri].sec!==curSec){ const idx=REACTIONS.findIndex(r=>r.sec===curSec); if(idx>=0) ri=idx; }
   }
@@ -5158,7 +5172,7 @@ function buildTabs(){
       hbtn.querySelector('span').textContent=(willOpen?'▾':'▸')+' '+th;
     }));
   }
-  grpBox.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  grpBox.querySelectorAll('.tab[data-g]').forEach(b=>b.addEventListener('click',()=>{
     if(TEST)return;
     ri=REACTIONS.findIndex(r=>r.g===b.dataset.g);si=0;buildTabs();load();
   }));
@@ -7196,6 +7210,7 @@ function renderSidebarList() {
   box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
     if (TEST) return;
     ri = +b.dataset.i;
+    if (curSec === 'week') curWeek = REACTIONS[ri].week || curWeek;
     si = 0;
     buildTabs();
     load();
@@ -7288,8 +7303,9 @@ function setAppMode(mode) {
     if (!Object.keys(CMP.blanks).length) buildCompareBlanks();
     else renderComparePanel();
   } else if (mode === 'test') {
-    if (REACTIONS[ri].sec !== 'print') {
-      ri = REACTIONS.findIndex(r => r.sec === 'print');
+    if (REACTIONS[ri].origSec !== 'print') {
+      const pIdx = REACTIONS.findIndex(r => r.origSec === 'print');
+      if (pIdx >= 0) ri = pIdx;
       si = 0;
     }
     startTest();
@@ -7443,6 +7459,7 @@ load();
 </script>
 <script>
 (function(){
+  const isEn = () => localStorage.getItem('arrowlab.lang') === 'en';
   const cv = document.getElementById('cv3d');
   if (!cv || !window.MECH3D_DB) return;
   const ctx = cv.getContext('2d');
@@ -7517,7 +7534,7 @@ load();
         }
       }
     }
-    if ((solved3d || tVal > 0.01) && cur.reqArrows && tVal < 0.72){
+    if (solved3d && cur.reqArrows && tVal < 0.72){
       const al = Math.min(1,(0.72-tVal)*2.5), gp = k => k.startsWith('a:')?pts2[+k.slice(2)]:{x:(pts2[cur.bonds[+k.slice(2)][0]].x+pts2[cur.bonds[+k.slice(2)][1]].x)/2,y:(pts2[cur.bonds[+k.slice(2)][0]].y+pts2[cur.bonds[+k.slice(2)][1]].y)/2};
       ctx.save(); ctx.globalAlpha=al; ctx.strokeStyle='#facc15'; ctx.fillStyle='#facc15'; ctx.lineWidth=2.2;
       const du=Math.min(1,Math.max(0,tVal/0.48));
@@ -7548,14 +7565,14 @@ load();
     const dt = Math.min(0.05,(now-lastT)/1000); lastT = now;
     if (playing && cur){
       tVal += dt*0.35*dir;
-      if (tVal>=1){ tVal=1; playing=false; document.getElementById('p3dPlay').textContent='▶ 3D 재생'; }
+      if (tVal>=1){ tVal=1; playing=false; document.getElementById('p3dPlay').textContent=isEn()?'▶ Play 3D':'▶ 3D 재생'; }
     }
     draw(); requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  document.getElementById('p3dPlay').addEventListener('click',()=>{ if(tVal>=0.99){tVal=0;playing=true;}else playing=!playing; document.getElementById('p3dPlay').textContent=(localStorage.getItem('arrowlab.lang')==='en')?(playing?'⏸ Pause':'▶ Play 3D'):(playing?'⏸ 일시정지':'▶ 3D 재생'); });
-  document.getElementById('p3dToggle').addEventListener('click',e=>{ collapsed=!collapsed; document.getElementById('p3dBody').hidden=collapsed; e.target.textContent=collapsed?'펼치기':'접기'; });
-  document.getElementById('p3dProg').addEventListener('input',e=>{ playing=false; document.getElementById('p3dPlay').textContent='▶ 3D 재생'; tVal=+e.target.value/1000; });
+  document.getElementById('p3dPlay').addEventListener('click',()=>{ if(tVal>=0.99){tVal=0;playing=true;}else playing=!playing; document.getElementById('p3dPlay').textContent=isEn()?(playing?'⏸ Pause':'▶ Play 3D'):(playing?'⏸ 일시정지':'▶ 3D 재생'); });
+  document.getElementById('p3dToggle').addEventListener('click',e=>{ collapsed=!collapsed; document.getElementById('p3dBody').hidden=collapsed; e.target.textContent=isEn()?(collapsed?'Show':'Hide'):(collapsed?'펼치기':'접기'); });
+  document.getElementById('p3dProg').addEventListener('input',e=>{ playing=false; document.getElementById('p3dPlay').textContent=isEn()?'▶ Play 3D':'▶ 3D 재생'; tVal=+e.target.value/1000; });
   let drag=null;
   cv.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,rx:rotX,ry:rotY}; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove',e=>{ if(!drag)return; rotY=drag.ry+(e.clientX-drag.x)*0.01; rotX=Math.max(-1.4,Math.min(1.4,drag.rx+(e.clientY-drag.y)*0.01)); });
@@ -7565,7 +7582,7 @@ load();
   const origSetMsg = window.setMsg;
   if (typeof origSetMsg === 'function') {
     window.setMsg = function(t, k) {
-      if (lang === 'en' && typeof t === 'string') {
+      if (isEn() && typeof t === 'string') {
         t = t
           .replace('출발점부터 눌러 보세요.', 'Click an electron source (atom or bond) first.')
           .replace('이미 그린 화살표입니다.', 'You already drew that arrow.')
@@ -7589,7 +7606,7 @@ load();
   if (typeof origShowProduct === 'function') {
     window.showProduct = function() {
       origShowProduct.apply(this, arguments);
-      if (lang === 'en') {
+      if (isEn()) {
         const pn = document.getElementById('prodNote');
         if (pn) pn.textContent = pn.textContent.replace(' · 방금 그린 화살표를 그대로 적용한 구조입니다. 화살표에 없는 양성자 이동은 반영하지 않았습니다.', ' · Structure after applying your arrows (implicit proton transfers omitted).');
       }
@@ -7756,16 +7773,26 @@ load();
     if (msg && en && msg.textContent.includes('출발점부터')) msg.textContent = 'Click an electron source (atom or bond) first.';
     const cnt = document.getElementById('count');
     if (cnt && en) cnt.textContent = cnt.textContent.replace('화살표', 'Arrows');
-    // Translate section/group/tree labels
+    // Translate section/group/tree labels without clobbering <small> or caching dynamic #rxGroupBadge
     if (en) {
-      document.querySelectorAll('#sections .segb, #groups .tab, #groups .tree-head span, #rxGroupBadge').forEach(el => {
-        if (!el.dataset.koText) el.dataset.koText = el.textContent;
-        el.textContent = trCat(el.dataset.koText).replace(/개 반응/g, ' rxns').replace(/개/g, '');
+      document.querySelectorAll('#sections .segb, #groups .tab, #groups .tree-head span').forEach(el => {
+        if (!el.dataset.koHtml) el.dataset.koHtml = el.innerHTML;
+        for (const n of el.childNodes) {
+          if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = trCat(n.nodeValue);
+          else if (n.nodeType === 1 && n.tagName === 'SMALL') n.textContent = n.textContent.replace(/개 반응/g, ' rxns').replace(/개/g, '');
+        }
       });
+      const rgb = document.getElementById('rxGroupBadge');
+      if (rgb) rgb.textContent = trCat(rgb.textContent);
       const stepSub = document.getElementById('stepSub');
       if (stepSub && typeof REACTIONS !== 'undefined') stepSub.textContent = `Step ${si+1}/${REACTIONS[ri].steps.length} · ${REACTIONS[ri].steps[si].name}`;
     } else {
-      document.querySelectorAll('[data-ko-text]').forEach(el => { el.textContent = el.dataset.koText; });
+      document.querySelectorAll('[data-ko-html]').forEach(el => { el.innerHTML = el.dataset.koHtml; delete el.dataset.koHtml; });
+      if (typeof updateRxHeader === 'function' && typeof REACTIONS !== 'undefined' && REACTIONS[ri]) {
+        const R = REACTIONS[ri];
+        const rgb = document.getElementById('rxGroupBadge');
+        if (rgb) rgb.textContent = R.sec === 'basics' ? '기초 메커니즘' : `${SEC_NAME[R.sec]} · ${R.theme} · ${tabLabel(R.g)}`;
+      }
     }
   }
 
