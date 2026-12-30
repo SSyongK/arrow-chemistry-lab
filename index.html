@@ -4617,7 +4617,7 @@ function segDist(p,a,b){
   let t=((p.x-a.x)*dx+(p.y-a.y)*dy)/L2;t=Math.max(0,Math.min(1,t));
   return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
 }
-function arrowD(from,to){
+function arrowGeom(from,to){
   const p0=pt(from),p1=pt(to);
   const dx=p1.x-p0.x,dy=p1.y-p0.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
   let nx=-uy,ny=ux; if(ny>0||(ny===0&&nx<0)){nx=-nx;ny=-ny}
@@ -4641,7 +4641,22 @@ function arrowD(from,to){
     if(sc<bs){bs=sc;best={c,sp,ep}}
   }
   const {c,sp,ep}=best;
-  return `M${sp.x.toFixed(1)},${sp.y.toFixed(1)} Q${c.x.toFixed(1)},${c.y.toFixed(1)} ${ep.x.toFixed(1)},${ep.y.toFixed(1)}`;
+  return {d:`M${sp.x.toFixed(1)},${sp.y.toFixed(1)} Q${c.x.toFixed(1)},${c.y.toFixed(1)} ${ep.x.toFixed(1)},${ep.y.toFixed(1)}`,sp,c,ep};
+}
+function arrowD(from,to){return arrowGeom(from,to).d}
+function arrowHeadMarkup(geom,cls='',half=false){
+  const {sp,c,ep}=geom;
+  const vx=ep.x-c.x,vy=ep.y-c.y,L=Math.hypot(vx,vy)||1,tx=vx/L,ty=vy/L;
+  let nx=-ty,ny=tx;
+  if((c.x-sp.x)*nx+(c.y-sp.y)*ny<0){nx=-nx;ny=-ny}
+  const col=cls==='bad'?'#f87171':half?'#e879f9':'#facc15';
+  const T=[ep.x+2*tx,ep.y+2*ty];
+  if(half&&cls!=='bad'){
+    const W1=[ep.x-15*tx+10*nx,ep.y-15*ty+10*ny],M=[ep.x-9*tx,ep.y-9*ty];
+    return `<polygon class="arr-hd" points="${T[0].toFixed(1)},${T[1].toFixed(1)} ${W1[0].toFixed(1)},${W1[1].toFixed(1)} ${M[0].toFixed(1)},${M[1].toFixed(1)}" fill="${col}" style="pointer-events:none"/>`;
+  }
+  const W1=[ep.x-13*tx+6.5*nx,ep.y-13*ty+6.5*ny],W2=[ep.x-13*tx-6.5*nx,ep.y-13*ty-6.5*ny],M=[ep.x-9.5*tx,ep.y-9.5*ty];
+  return `<polygon class="arr-hd" points="${T[0].toFixed(1)},${T[1].toFixed(1)} ${W1[0].toFixed(1)},${W1[1].toFixed(1)} ${M[0].toFixed(1)},${M[1].toFixed(1)} ${W2[0].toFixed(1)},${W2[1].toFixed(1)}" fill="${col}" style="pointer-events:none"/>`;
 }
 
 function molMarkup(A,Bd){
@@ -4683,7 +4698,7 @@ function molMarkup(A,Bd){
         const t=best*Math.PI/180,r=17+(labW(a.l||'')/2)*Math.abs(Math.cos(t));
         cx=a.x+Math.cos(t)*r;cy=a.y-Math.sin(t)*r;}
       const qCls=a.q>0?' pos':' neg';h+=`<circle class="chg${qCls}" cx="${cx}" cy="${cy}" r="6.5"/><line class="chgt${qCls}" x1="${cx-3.2}" y1="${cy}" x2="${cx+3.2}" y2="${cy}"/>`+(a.q>0?`<line class="chgt${qCls}" x1="${cx}" y1="${cy-3.2}" x2="${cx}" y2="${cy+3.2}"/>`:'');}
-    if(a.rad){const t=(a.radA??90)*Math.PI/180,r=13+(labW(a.l||'')/2)*Math.abs(Math.cos(t));h+=`<circle class="rad" cx="${a.x+Math.cos(t)*r}" cy="${a.y-Math.sin(t)*r}" r="2.3"/>`}
+    if(a.rad){const t=(a.radA??90)*Math.PI/180,r=13+(labW(a.l||'')/2)*Math.abs(Math.cos(t));h+=`<circle class="rad" cx="${a.x+Math.cos(t)*r}" cy="${a.y-Math.sin(t)*r}" r="3.4"/>`}
     (a.lp||[]).forEach(deg=>{
       const t=deg*Math.PI/180,r=14+(labW(a.l||'')/2)*Math.abs(Math.cos(t))+ (a.l?0:0);
       const cx=a.x+Math.cos(t)*r,cy=a.y-Math.sin(t)*r,px=-Math.sin(t)*-3.6,py=Math.cos(t)*-3.6;
@@ -4721,17 +4736,17 @@ function draw(){
 }
 
 function addArrow(from,to,cls='',half=false){
-  const g=$(cls==='bad'?'fx':'done'),mk=cls==='bad'?'ahb':half?'ahh':'ah';
+  const g=$(cls==='bad'?'fx':'done');
   const hCls=(cls!=='bad'&&half)?' half':'';
-  g.insertAdjacentHTML('beforeend',`<path class="arr ${cls}${hCls}" d="${arrowD(from,to)}"/>`);
-  const el=g.lastElementChild;
-  // 화살표가 출발점에서 도착점으로 그려지는 짧은 애니메이션. 화살촉은 선이 다 그려진 뒤 붙임
+  const geom=arrowGeom(from,to);
+  g.insertAdjacentHTML('beforeend',`<g class="arr-wrap"><path class="arr ${cls}${hCls}" d="${geom.d}"/></g>`);
+  const wrap=g.lastElementChild,el=wrap.firstElementChild;
   const L=el.getTotalLength?el.getTotalLength():0;
-  if(!L||matchMedia('(prefers-reduced-motion: reduce)').matches){el.setAttribute('marker-end',`url(#${mk})`);return el}
+  if(!L||matchMedia('(prefers-reduced-motion: reduce)').matches){wrap.insertAdjacentHTML('beforeend',arrowHeadMarkup(geom,cls,half));return wrap}
   el.style.strokeDasharray=L;el.style.strokeDashoffset=L;
   requestAnimationFrame(()=>{el.classList.add('draw');el.style.strokeDashoffset=0});
-  setTimeout(()=>{el.setAttribute('marker-end',`url(#${mk})`);el.style.strokeDasharray='';el.style.strokeDashoffset=''},300);
-  return el;
+  setTimeout(()=>{wrap.insertAdjacentHTML('beforeend',arrowHeadMarkup(geom,cls,half));el.style.strokeDasharray='';el.style.strokeDashoffset=''},300);
+  return wrap;
 }
 
 function setMsg(t,k=''){const m=$('msg');m.textContent=t;m.className='msg '+k}
@@ -7537,8 +7552,8 @@ addEventListener('resize',()=>{
       savedDrawn.forEach(([f,t])=>{
         const idx=st.arrows.findIndex(a=>(a.from===f&&a.to===t)||(a.alt||[]).some(x=>x[0]===f&&x[1]===t));
         const half=idx>=0&&!!st.arrows[idx].half;
-        const g=$('done'),mk=half?'ahh':'ah';
-        g.insertAdjacentHTML('beforeend',`<path class="arr${half?' half':''}" d="${arrowD(f,t)}" marker-end="url(#${mk})"/>`);
+        const g=$('done'),geom=arrowGeom(f,t);
+        g.insertAdjacentHTML('beforeend',`<g class="arr-wrap"><path class="arr${half?' half':''}" d="${geom.d}"/>${arrowHeadMarkup(geom,'',half)}</g>`);
       });
       done=savedDone;drawn=savedDrawn;usedSrc=savedUsed;pending=savedPending;
       if(pending&&hsEl(pending))hsEl(pending).classList.add('sel');
