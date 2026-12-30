@@ -57,7 +57,7 @@ th{color:var(--muted);font-weight:700}
       <h1>1,4-다이케톤 · β-케토 에스터의 산(Acid) 반응 해설</h1>
       <p class="sub">SMILES: CC(C)(C)C(CC(C(OC)=O)C(CC1=CC=CC=C1)=O)=O (C₁₇H₂₂O₄)</p>
     </div>
-    <button type="button" class="btn" id="themeBtn">🌙 다크 모드</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="btn" href="index.html" style="text-decoration:none">← 화살표 연습</a><button type="button" class="btn" id="themeBtn">🌙 다크 모드</button></div>
   </header>
 
   <section class="card">
@@ -770,8 +770,8 @@ Q 195.3 163.2, 198.0 163.2
 <script>
 const btn=document.getElementById("themeBtn");
 const apply=t=>{document.documentElement.setAttribute("data-theme",t);btn.textContent=t==="dark"?"☀️ 라이트 모드":"🌙 다크 모드";};
-let cur=localStorage.getItem("acid_guide_theme")||"light";apply(cur);
-btn.addEventListener("click",()=>{cur=cur==="dark"?"light":"dark";localStorage.setItem("acid_guide_theme",cur);apply(cur);});
+let cur=localStorage.getItem("arrowlab.theme")||localStorage.getItem("acid_guide_theme")||"light";apply(cur);
+btn.addEventListener("click",()=>{cur=cur==="dark"?"light":"dark";localStorage.setItem("arrowlab.theme",cur);localStorage.setItem("acid_guide_theme",cur);apply(cur);});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab));
