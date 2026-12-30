@@ -599,14 +599,16 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
 #canvasBox .bond,.prod .canvas .bond{stroke:#e2e8f0;stroke-width:2.1}
 #canvasBox .wedge,.prod .canvas .wedge{fill:#e2e8f0}
 #canvasBox .lp,.prod .canvas .lp{fill:#fb7185}
-#canvasBox .rad,.prod .canvas .rad{fill:#facc15}
+#canvasBox .rad,.prod .canvas .rad{fill:#e879f9}
 #canvasBox .chg.pos,.prod .canvas .chg.pos{fill:rgba(239,68,68,.24);stroke:#f87171;stroke-width:1.4}
 #canvasBox .chg.neg,.prod .canvas .chg.neg{fill:rgba(59,130,246,.24);stroke:#60a5fa;stroke-width:1.4}
 #canvasBox .chgt.pos,.prod .canvas .chgt.pos{stroke:#f87171;stroke-width:1.6}
 #canvasBox .chgt.neg,.prod .canvas .chgt.neg{stroke:#60a5fa;stroke-width:1.6}
-#canvasBox .arr{stroke:#facc15;stroke-width:2.5}
+#canvasBox .arr{stroke:#facc15;stroke-width:2.6}
+#canvasBox .arr.half{stroke:#e879f9;stroke-width:2.7}
 #canvasBox .arr.bad{stroke:#f87171}
 #canvasBox .prev{stroke:#fde047}
+#canvasBox .prev.half{stroke:#f0abfc}
 #canvasBox .hs:hover{fill:rgba(250,204,21,.22)}
 #canvasBox .hsb:hover{stroke:rgba(250,204,21,.35)}
 #canvasBox .hs.sel{fill:rgba(250,204,21,.32);stroke:#facc15}
@@ -833,7 +835,7 @@ body.testing.mc #practice,body.testing.mc #schemeCard,body.testing.mc #helpDetai
           <div class="legend">
             <div><b>출발점</b><br>전자가 있는 곳입니다. 고립 전자쌍(점 두 개), 음이온(−), 결합(선)을 누릅니다.</div>
             <div><b>도착점</b><br>전자를 받는 원자, 또는 전자쌍이 새 결합을 만드는 결합(선)을 누릅니다.</div>
-            <div><b>반쪽 화살표</b><br>라디칼 단계(Fukuyama 인돌 합성 등)에서는 전자 하나만 움직입니다. 같은 출발점에서 두 번 그릴 수 있고 화살촉이 한쪽만 있습니다.</div>
+            <div><b>화살표 색상 · 반쪽 화살표</b><br><span style="color:#ca8a04;font-weight:700">● 노란색 양쪽 화살표</span>는 전자쌍(2e⁻), <span style="color:#c026d3;font-weight:700">● 보라색 한쪽 갈고리(fishhook)</span>는 라디칼 홀전자(1e⁻) 이동입니다. 라디칼 단계에서는 같은 결합에서 두 번 그릴 수 있습니다.</div>
             <div><b>글자 속 H</b><br>CH₂ 같은 표기의 H는 반응에 쓰이지 않는 수소입니다. 따로 그려진 H가 이동하는 수소입니다.</div>
           </div>
           <p class="fine">약식 표기: Na⁺ 같은 반대 이온과 용매는 그리지 않았고, 에놀레이트는 공명 구조 한쪽만 그렸으며, 입체화학은 일부 반응(Mitsunobu 등)에만 표시했습니다. Pd 교차 결합은 산화적 첨가·트랜스메탈화·환원적 제거를 형식적인 화살표로 나타냈습니다. 금속 표면·단일 전자 이동이 관여하는 일부 반응(Clemmensen, Birch, Thioacetal, Acyloin 등)은 학습용 2전자 이동 화살표로 단순화해 나타냈습니다. 전체 반응식 구조는 RDKit 좌표로 렌더링됩니다.</p>
@@ -4705,9 +4707,9 @@ function draw(){
   const maxR=Math.min(22,Math.max(12,minDist*0.42));
   const hitR=base=>Math.min(maxR,Math.max(base,13/sc));
   let h=`<defs>
-    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1 L9.5,5 L0,9 z" style="fill:var(--arrow)"/></marker>
-    <marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1 L9.5,5 L0,9 z" style="fill:var(--bad)"/></marker>
-    <marker id="ahh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9.5,5 L2.5,5 z" style="fill:var(--arrow)"/></marker></defs>`;
+    <marker id="ah" viewBox="0 0 12 12" refX="9.5" refY="6" markerWidth="13" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M0.5,1 L11,6 L0.5,11 L2.8,6 z" style="fill:#facc15"/></marker>
+    <marker id="ahb" viewBox="0 0 12 12" refX="9.5" refY="6" markerWidth="13" markerHeight="13" orient="auto" markerUnits="userSpaceOnUse"><path d="M0.5,1 L11,6 L0.5,11 L2.8,6 z" style="fill:#f87171"/></marker>
+    <marker id="ahh" viewBox="0 0 14 14" refX="11" refY="7" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,0.6 L13,7 L4.6,7 L3.2,3.4 z" style="fill:#e879f9"/></marker></defs>`;
   h+=molMarkup(A,Bd);
   h+=`<g id="done"></g><g id="hot">`;
   for(const id in Bd){const {a,b}=Bd[id];
@@ -4720,7 +4722,8 @@ function draw(){
 
 function addArrow(from,to,cls='',half=false){
   const g=$(cls==='bad'?'fx':'done'),mk=cls==='bad'?'ahb':half?'ahh':'ah';
-  g.insertAdjacentHTML('beforeend',`<path class="arr ${cls}" d="${arrowD(from,to)}"/>`);
+  const hCls=(cls!=='bad'&&half)?' half':'';
+  g.insertAdjacentHTML('beforeend',`<path class="arr ${cls}${hCls}" d="${arrowD(from,to)}"/>`);
   const el=g.lastElementChild;
   // 화살표가 출발점에서 도착점으로 그려지는 짧은 애니메이션. 화살촉은 선이 다 그려진 뒤 붙임
   const L=el.getTotalLength?el.getTotalLength():0;
@@ -4922,7 +4925,8 @@ document.addEventListener('pointermove',e=>{
   clearPrev();
   const p0=pt(drag.id),p=svgPt(e);
   if(Math.hypot(p.x-p0.x,p.y-p0.y)<8)return;
-  $('fx').insertAdjacentHTML('beforeend',`<line class="prev" x1="${p0.x}" y1="${p0.y}" x2="${p.x}" y2="${p.y}"/>`);
+  const isHalfStep=REACTIONS[ri]&&REACTIONS[ri].steps[si]&&REACTIONS[ri].steps[si].arrows.some(a=>a.half);
+  $('fx').insertAdjacentHTML('beforeend',`<line class="prev${isHalfStep?' half':''}" x1="${p0.x}" y1="${p0.y}" x2="${p.x}" y2="${p.y}"/>`);
 });
 document.addEventListener('pointerup',e=>{
   if(!drag)return;
@@ -7534,7 +7538,7 @@ addEventListener('resize',()=>{
         const idx=st.arrows.findIndex(a=>(a.from===f&&a.to===t)||(a.alt||[]).some(x=>x[0]===f&&x[1]===t));
         const half=idx>=0&&!!st.arrows[idx].half;
         const g=$('done'),mk=half?'ahh':'ah';
-        g.insertAdjacentHTML('beforeend',`<path class="arr" d="${arrowD(f,t)}" marker-end="url(#${mk})"/>`);
+        g.insertAdjacentHTML('beforeend',`<path class="arr${half?' half':''}" d="${arrowD(f,t)}" marker-end="url(#${mk})"/>`);
       });
       done=savedDone;drawn=savedDrawn;usedSrc=savedUsed;pending=savedPending;
       if(pending&&hsEl(pending))hsEl(pending).classList.add('sel');
@@ -7625,16 +7629,21 @@ load();
     }
     if (solved3d && cur.reqArrows && tVal < 0.72){
       const al = Math.min(1,(0.72-tVal)*2.5), gp = k => k.startsWith('a:')?pts2[+k.slice(2)]:{x:(pts2[cur.bonds[+k.slice(2)][0]].x+pts2[cur.bonds[+k.slice(2)][1]].x)/2,y:(pts2[cur.bonds[+k.slice(2)][0]].y+pts2[cur.bonds[+k.slice(2)][1]].y)/2};
-      ctx.save(); ctx.globalAlpha=al; ctx.strokeStyle='#facc15'; ctx.fillStyle='#facc15'; ctx.lineWidth=2.2;
+      const isRadStep = typeof REACTIONS!=='undefined' && REACTIONS[ri] && REACTIONS[ri].steps[si] && REACTIONS[ri].steps[si].arrows.some(a=>a.half);
+      const aCol = isRadStep ? '#e879f9' : '#facc15', aHi = isRadStep ? '#f5d0fe' : '#fde047';
+      ctx.save(); ctx.globalAlpha=al; ctx.strokeStyle=aCol; ctx.fillStyle=aCol; ctx.lineWidth=2.4;
       const du=Math.min(1,Math.max(0,tVal/0.48));
       for (const {from,to} of cur.reqArrows){
         const p1=gp(from), p2=gp(to), mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2-28;
         ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.quadraticCurveTo(mx,my,p2.x,p2.y); ctx.stroke();
         const ang=Math.atan2(p2.y-my,p2.x-mx);
-        ctx.beginPath(); ctx.moveTo(p2.x,p2.y); ctx.lineTo(p2.x-9*Math.cos(ang-0.4),p2.y-9*Math.sin(ang-0.4)); ctx.lineTo(p2.x-9*Math.cos(ang+0.4),p2.y-9*Math.sin(ang+0.4)); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(p2.x,p2.y); ctx.lineTo(p2.x-11*Math.cos(ang-0.45),p2.y-11*Math.sin(ang-0.45));
+        if (!isRadStep) ctx.lineTo(p2.x-11*Math.cos(ang+0.45),p2.y-11*Math.sin(ang+0.45));
+        else ctx.lineTo(p2.x-5*Math.cos(ang),p2.y-5*Math.sin(ang));
+        ctx.closePath(); ctx.fill();
         if (tVal>0.01 && tVal<0.55){
           const u=du, inv=1-u, ex=inv*inv*p1.x+2*inv*u*mx+u*u*p2.x, ey=inv*inv*p1.y+2*inv*u*my+u*u*p2.y;
-          ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.arc(ex,ey,3,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#facc15';
+          ctx.fillStyle=aHi; ctx.beginPath(); ctx.arc(ex,ey,3.2,0,Math.PI*2); ctx.fill(); ctx.fillStyle=aCol;
         }
       }
       ctx.restore();
